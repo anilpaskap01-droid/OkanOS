@@ -19,6 +19,7 @@ require_command apt-get apt
 
 packages=(
   live-build
+  debian-archive-keyring
   debootstrap
   squashfs-tools
   xorriso

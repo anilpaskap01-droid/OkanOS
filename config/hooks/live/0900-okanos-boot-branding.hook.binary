@@ -2,14 +2,18 @@
 
 set -eu
 
-if [ -d binary/boot/grub ]; then
-  find binary/boot/grub -type f -name '*.cfg' -exec \
+if [ -d boot/grub ]; then
+  find boot/grub -type f -name '*.cfg' -exec \
     sed -i \
       -e 's/Debian GNU\/Linux/OkanOS/g' \
       -e 's/Debian Live/OkanOS Live/g' \
       -e 's/Live system/OkanOS Live/g' \
       {} +
+
+  # The stock live-build splash contains Debian artwork.  A graphical OkanOS
+  # theme belongs to Phase 2; Phase 1 deliberately uses GRUB's plain fallback.
+  rm -f boot/grub/splash.png
 fi
 
-mkdir -p binary/.disk
-printf '%s\n' 'OkanOS 0.1 Developer Preview amd64' > binary/.disk/info
+mkdir -p .disk
+printf '%s\n' 'OkanOS 0.1 Developer Preview amd64' > .disk/info
