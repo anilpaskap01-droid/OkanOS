@@ -44,6 +44,7 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/includes.chroot/etc/environment",
             "config/includes.chroot/etc/os-release",
             "config/includes.chroot/etc/sddm.conf.d/okanos.conf",
+            "config/includes.chroot/usr/share/xsessions/okanos-plasma.desktop",
             "config/includes.chroot/etc/skel/.config/kwinrc",
             "config/includes.chroot/etc/skel/.config/baloofilerc",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
@@ -144,7 +145,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertEqual(len(packages), len(set(packages)))
         required = {
             "kde-plasma-desktop",
-            "kwin-wayland",
+            "kwin-x11",
             "sddm",
             "xserver-xorg",
             "plasma-nm",
@@ -159,9 +160,12 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         sddm_config = read("config/includes.chroot/etc/sddm.conf.d/okanos.conf")
         desktop_hook = read("config/hooks/live/0200-okanos-desktop.hook.chroot")
         self.assertIn("User=okanos", sddm_config)
-        self.assertIn("Session=plasma.desktop", sddm_config)
+        self.assertIn("Session=okanos-plasma.desktop", sddm_config)
         self.assertIn("systemctl set-default graphical.target", desktop_hook)
         self.assertIn("systemctl enable sddm.service", desktop_hook)
+
+        x11_session = read("config/includes.chroot/usr/share/xsessions/okanos-plasma.desktop")
+        self.assertIn("Exec=/usr/bin/startplasma-x11", x11_session)
 
         sddm_drop_in = read(
             "config/includes.chroot/etc/systemd/system/sddm.service.d/okanos-live.conf"

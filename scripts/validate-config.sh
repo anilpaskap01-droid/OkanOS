@@ -62,13 +62,13 @@ for required_package in \
 done
 
 for required_package in \
-  kde-plasma-desktop kwin-wayland sddm xserver-xorg plasma-nm firefox-esr \
+  kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr \
   gwenview konsole kwrite systemsettings; do
   grep -Eq "^${required_package}$" "${desktop_package_list}" || \
     die "Gerekli masaüstü paketi eksik: ${required_package}"
 done
 
-grep -Fq 'Session=plasma.desktop' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
+grep -Fq 'Session=okanos-plasma.desktop' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
   die "SDDM Plasma oturumu yapılandırılmamış."
 grep -Fq 'Enabled=true' "${PROJECT_ROOT}/config/includes.chroot/etc/skel/.config/kwinrc" || \
   die "KWin kompozitörü donanım hızlandırmasına açık değil."

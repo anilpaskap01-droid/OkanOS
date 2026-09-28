@@ -3,9 +3,9 @@
 set -eu
 
 # Rewrite the generated file after live-config and immediately before SDDM.
-# plasma.desktop is the session shipped by Debian 13's Plasma 6 image.
+# OkanOS ships an explicit X11 session for reliable software-rendered VMs.
 cat > /etc/sddm.conf <<'EOF'
 [Autologin]
 User=okanos
-Session=plasma.desktop
+Session=okanos-plasma.desktop
 EOF

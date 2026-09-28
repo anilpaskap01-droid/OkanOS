@@ -2,7 +2,7 @@
 
 ## Uygulanan kapsam
 
-- KDE Plasma 6 ve modern Wayland oturumu
+- KDE Plasma 6 ve sanal makinelerde kararlı X11 oturumu
 - SDDM ile `okanos` Live kullanıcısına otomatik grafik giriş
 - Windows'a tanıdık gelen alt panel, uygulama menüsü, görev çubuğu ve sistem tepsisi
 - Dolphin, Firefox ESR, Okular, Ark, Spectacle, KCalc ve sistem monitörü
@@ -18,6 +18,6 @@
 - Wine/EXE entegrasyonu
 - Secure Boot imzalama
 
-ISO açıldığında SDDM, `okanos` kullanıcısını Plasma Wayland oturumuna otomatik alır.
+ISO açıldığında SDDM, `okanos` kullanıcısını OkanOS Plasma X11 oturumuna otomatik alır.
 Masaüstü yüklenemezse `Ctrl+Alt+F2` ile metin konsoluna geçilerek günlükler
 `journalctl -b -u sddm` komutuyla incelenebilir.
