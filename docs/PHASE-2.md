@@ -9,7 +9,7 @@
 - NetworkManager, ses, Bluetooth, güç ve çıkarılabilir disk masaüstü entegrasyonu
 - Türkçe dil/klavye ayarları, Breeze görünümü ve OkanOS duvar kâğıdı
 - Grafik hedefe varsayılan boot ve hem UEFI hem Legacy BIOS desteğinin korunması
-- 3B hızlandırması olmayan sanal makineler için güvenli kompozitörsüz X11 varsayılanı
+- Donanım destekliyorsa KWin/Qt hızlandırması, sorunlu GPU'lar için Safe Graphics açılışı
 
 ## Bu aşamada olmayanlar
 

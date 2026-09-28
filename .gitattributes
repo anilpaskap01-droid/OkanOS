@@ -1,4 +1,8 @@
 * text=auto
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+config/** text eol=lf
+.github/** text eol=lf
 *.sh text eol=lf
 *.hook.chroot text eol=lf
 *.hook.binary text eol=lf

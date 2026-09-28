@@ -45,12 +45,16 @@ Bu test bir boot testinin yerine geçmez.
 
 | Kaynak | Değer |
 |---|---:|
-| CPU | 4 çekirdek |
-| RAM | 8 GiB |
+| CPU | Hosta göre en çok 4; TCG'de en çok 2 çekirdek |
+| RAM | Hosta göre 1.5–4 GiB; `--memory` ile değiştirilebilir |
 | Disk | 64 GiB dinamik |
 | VRAM | 128 MiB |
 | Firmware | Önce UEFI, sonra ayrı BIOS testi |
 | Ağ | NAT |
+
+`run-vm.sh` erişilebilen `/dev/kvm` aygıtını otomatik kullanır. KVM yoksa veya
+kullanıcı `kvm` grubunda değilse TCG düşüşünü bildirir. Grafik VM testi için
+`qemu-system-gui` ve WSLg gerekir; bilinçli konsol testi `--headless` ile yapılır.
 
 AŞAMA 1 kontrol listesi:
 

@@ -37,9 +37,20 @@ python3 ./scripts/check-packages.py
 ./build.sh
 ```
 
-`build.sh` önce eski live-build durumunu temizler. Paket önbelleğini koruyarak
-deneysel devam etmek için `--no-clean`; yalnızca ön koşulları denetlemek için
-`--check-only` kullanılabilir.
+`build.sh` önce eski live-build çalışma aşamalarını temizler fakat indirilen
+paket önbelleğini korur. Başarılı build sonunda büyük `chroot` ve `binary`
+dizinlerini de otomatik temizler. Deneysel devam için `--no-clean`, çalışma
+alanını başarıdan sonra korumak için `--keep-work`, yalnızca ön koşulları
+denetlemek için `--check-only` kullanılabilir.
+
+ISO'yu WSL sanal diski yerine doğrudan Windows çalışma alanına aktarmak için:
+
+```bash
+./build.sh --output-dir /mnt/c/Users/WindowsKullanıcısı/Music/Okanos/dist
+```
+
+Son ISO aynı dosya sistemi içinde kopyalanmaz; atomik olarak taşınır ve SHA-256
+özeti tek dosya okumasıyla üretilir.
 
 Hata olursa terminal çıktısı ile `build.log` incelenmelidir. Başarılı build
 sonunda ISO boyutu, SHA-256 özeti ve UTC tarihi ekrana basılır ve
@@ -50,11 +61,13 @@ sonunda ISO boyutu, SHA-256 özeti ve UTC tarihi ekrana basılır ve
 ```bash
 ./clean.sh
 ./clean.sh --dist
+./clean.sh --dist --purge-cache
 ```
 
-İlk komut live-build çalışma alanını temizler fakat doğrulanacak ISO'yu korur.
-İkinci komut bilinen üç `dist/` çıktısını da siler. Betik proje kök işaretçisini
-doğrular ve genel bir dizini hedeflemez.
+İlk komut live-build çalışma alanını temizler, paket önbelleğini ve doğrulanacak
+ISO'yu korur. İkinci komut bilinen üç `dist/` çıktısını da siler. `--purge-cache`
+indirilen paket önbelleğini de kaldırır. Betik proje kök işaretçisini doğrular ve
+genel bir dizini hedeflemez.
 
 ## Sürüm artırma
 

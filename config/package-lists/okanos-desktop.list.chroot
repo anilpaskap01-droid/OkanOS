@@ -20,15 +20,26 @@ xdg-utils
 
 # Everyday graphical applications
 ark
+dragonplayer
 firefox-esr
 firefox-esr-l10n-tr
+gwenview
 kcalc
 kde-spectacle
+kinfocenter
+kio-extras
+konsole
+kscreen
+kwrite
 okular
+plasma-firewall
 plasma-systemmonitor
+systemsettings
+xdg-desktop-portal-kde
 
 # Graphics, fonts and consistent application styling
 breeze-gtk-theme
+fonts-hack
 fonts-liberation
 fonts-noto-color-emoji
 fonts-noto-core

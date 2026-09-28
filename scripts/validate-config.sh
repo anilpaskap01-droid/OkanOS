@@ -19,8 +19,12 @@ required_paths=(
   config/includes.chroot/etc/os-release
   config/includes.chroot/etc/live/config.conf.d/okanos.conf
   config/includes.chroot/etc/sddm.conf.d/okanos.conf
+  config/includes.chroot/etc/skel/.config/baloofilerc
+  config/includes.chroot/etc/skel/.config/kwinrc
+  config/rootfs/excludes
   config/hooks/live/0100-okanos-baseline.hook.chroot
   config/hooks/live/0200-okanos-desktop.hook.chroot
+  config/hooks/live/0990-okanos-image-cleanup.hook.chroot
   config/hooks/live/0900-okanos-boot-branding.hook.binary
 )
 
@@ -38,6 +42,12 @@ grep -Fq -- '--bootloaders "grub-pc grub-efi"' "${PROJECT_ROOT}/auto/config" || 
   die "BIOS ve UEFI GRUB birlikte yapılandırılmamış."
 grep -Fq -- '--uefi-secure-boot disable' "${PROJECT_ROOT}/auto/config" || \
   die "AŞAMA 1 Secure Boot politikası açık değil."
+grep -Fq -- '--apt-recommends false' "${PROJECT_ROOT}/auto/config" || \
+  die "ISO boyutu için APT öneri paketleri kapatılmamış."
+grep -Fq -- '--apt-indices false' "${PROJECT_ROOT}/auto/config" || \
+  die "APT indeksleri Live imajından çıkarılmamış."
+grep -Fq -- '--firmware-chroot false' "${PROJECT_ROOT}/auto/config" || \
+  die "Tüm firmware arşivini ekleyen live-build seçeneği kapatılmamış."
 
 base_package_list="${PROJECT_ROOT}/config/package-lists/okanos-base.list.chroot"
 desktop_package_list="${PROJECT_ROOT}/config/package-lists/okanos-desktop.list.chroot"
@@ -45,17 +55,28 @@ duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' \
   "${base_package_list}" "${desktop_package_list}" | sort | uniq -d)
 [[ -z ${duplicates} ]] || die "Paket listelerinde tekrar var: ${duplicates}"
 
-for required_package in live-boot live-config linux-image-amd64 sudo network-manager ufw; do
+for required_package in \
+  live-boot live-config linux-image-amd64 sudo network-manager ufw \
+  firmware-atheros firmware-brcm80211 firmware-iwlwifi firmware-mediatek firmware-realtek; do
   grep -Eq "^${required_package}$" "${base_package_list}" || die "Gerekli paket eksik: ${required_package}"
 done
 
-for required_package in kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr; do
+for required_package in \
+  kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr \
+  gwenview konsole kwrite systemsettings; do
   grep -Eq "^${required_package}$" "${desktop_package_list}" || \
     die "Gerekli masaüstü paketi eksik: ${required_package}"
 done
 
 grep -Fq 'Session=plasmax11.desktop' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
   die "SDDM Plasma oturumu yapılandırılmamış."
+grep -Fq 'Enabled=true' "${PROJECT_ROOT}/config/includes.chroot/etc/skel/.config/kwinrc" || \
+  die "KWin kompozitörü donanım hızlandırmasına açık değil."
+if grep -Fq 'QT_QUICK_BACKEND=software' "${PROJECT_ROOT}/config/includes.chroot/etc/environment"; then
+  die "Qt Quick tüm sistemde yazılımsal çizime zorlanıyor."
+fi
+grep -Fq 'boot/initrd.img-*' "${PROJECT_ROOT}/config/rootfs/excludes" || \
+  die "Kopya initrd SquashFS dışına alınmamış."
 
 if grep -RInE 'example\.invalid|PLACEHOLDER|FIXME|TODO' \
   --exclude='validate-config.sh' \

@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+# Package indexes become stale quickly and are not needed to boot a Live ISO.
+# Users can refresh them with apt update when they actually install software.
+rm -rf /var/lib/apt/lists/*
+rm -f /var/cache/apt/pkgcache.bin /var/cache/apt/srcpkgcache.bin
+apt-get clean
+
+# Do not ship build-host state or logs in the immutable image.
+rm -rf /root/.cache/* /tmp/* /var/tmp/*
+find /var/log -type f -exec truncate -s 0 {} +
+rm -f /var/lib/systemd/random-seed

@@ -1,1 +1,2 @@
-QT_QUICK_BACKEND=software
+# Qt Quick and KWin select the best available renderer automatically.  Safe
+# Graphics boot remains available for hardware that needs software rendering.

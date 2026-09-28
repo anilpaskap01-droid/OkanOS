@@ -17,11 +17,14 @@ mapfile -t shell_files < <(
     "${PROJECT_ROOT}/scripts" \
     -type f \( -name '*.sh' -o -name '*.hook.chroot' -o -name '*.hook.binary' -o -path '*/auto/config' \) \
     -print
+  find \
+    "${PROJECT_ROOT}/config/includes.chroot/usr/local/bin" \
+    "${PROJECT_ROOT}/config/includes.chroot/usr/local/sbin" \
+    -type f -print
   printf '%s\n' \
     "${PROJECT_ROOT}/build.sh" \
     "${PROJECT_ROOT}/clean.sh" \
-    "${PROJECT_ROOT}/run-vm.sh" \
-    "${PROJECT_ROOT}/config/includes.chroot/usr/local/bin/okanos-info"
+    "${PROJECT_ROOT}/run-vm.sh"
 )
 
 log "Bash sözdizimi denetleniyor (${#shell_files[@]} dosya)."

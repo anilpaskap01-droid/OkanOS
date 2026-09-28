@@ -19,18 +19,23 @@ lb config noauto \
   --uefi-secure-boot disable \
   --debian-installer none \
   --debian-installer-gui false \
-  --firmware-chroot true \
-  --firmware-binary true \
+  --firmware-chroot false \
+  --firmware-binary false \
   --apt apt \
-  --apt-recommends true \
+  --apt-recommends false \
+  --apt-indices false \
   --apt-secure true \
   --apt-source-archives false \
+  --cache true \
+  --cache-indices false \
+  --cache-packages true \
   --security true \
   --updates true \
   --backports false \
   --checksums sha256 \
   --chroot-filesystem squashfs \
   --chroot-squashfs-compression-type zstd \
+  --chroot-squashfs-compression-level 15 \
   --memtest none \
   --win32-loader false \
   --source false \

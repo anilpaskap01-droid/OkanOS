@@ -1,13 +1,19 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
-$GitBash = Join-Path $env:ProgramFiles "Git\bin\bash.exe"
-if (-not (Test-Path -LiteralPath $GitBash -PathType Leaf)) {
-    throw "Git Bash bulunamadı: $GitBash"
+$GitBashCandidates = @(
+    (Join-Path $env:ProgramFiles "Git\bin\bash.exe"),
+    (Join-Path $env:ProgramFiles "Git\usr\bin\bash.exe")
+)
+$GitBash = $GitBashCandidates | Where-Object {
+    Test-Path -LiteralPath $_ -PathType Leaf
+} | Select-Object -First 1
+if (-not $GitBash) {
+    throw "Git Bash bulunamadı. Git for Windows kurulumunu denetleyin."
 }
 
-$ShellFiles = @(
+$ShellFiles = [System.Collections.Generic.List[string]]@(
     "auto/config",
     "build.sh",
     "clean.sh",
@@ -16,11 +22,18 @@ $ShellFiles = @(
     "scripts/install-build-deps.sh",
     "scripts/validate-config.sh",
     "scripts/test-iso.sh",
-    "tests/test-project.sh",
-    "config/hooks/live/0100-okanos-baseline.hook.chroot",
-    "config/hooks/live/0900-okanos-boot-branding.hook.binary",
-    "config/includes.chroot/usr/local/bin/okanos-info"
+    "tests/test-project.sh"
 )
+
+Get-ChildItem -LiteralPath (Join-Path $ProjectRoot "config\hooks") -File -Recurse |
+    ForEach-Object { $ShellFiles.Add($_.FullName.Substring($ProjectRoot.Length + 1)) }
+foreach ($GuestDirectory in @(
+    "config\includes.chroot\usr\local\bin",
+    "config\includes.chroot\usr\local\sbin"
+)) {
+    Get-ChildItem -LiteralPath (Join-Path $ProjectRoot $GuestDirectory) -File -Recurse |
+        ForEach-Object { $ShellFiles.Add($_.FullName.Substring($ProjectRoot.Length + 1)) }
+}
 
 foreach ($RelativePath in $ShellFiles) {
     & $GitBash -n (Join-Path $ProjectRoot $RelativePath)
@@ -42,7 +55,12 @@ if ($PowerShellErrors.Count -gt 0) {
 
 Push-Location $ProjectRoot
 try {
-    python -m unittest -v tests/test_project.py
+    $Python = Get-Command python.exe -ErrorAction SilentlyContinue
+    if (-not $Python) {
+        throw "Python 3 bulunamadı. python.exe komutunu PATH'e ekleyin."
+    }
+
+    & $Python.Source -m unittest -v tests/test_project.py
     if ($LASTEXITCODE -ne 0) { throw "Python proje testleri başarısız." }
 
     git diff --check HEAD

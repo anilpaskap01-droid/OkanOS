@@ -13,6 +13,15 @@ def read(relative_path: str) -> str:
     return (ROOT / relative_path).read_text(encoding="utf-8")
 
 
+def active_lines(relative_path: str) -> list[str]:
+    lines = []
+    for source_line in read(relative_path).splitlines():
+        line = source_line.split("#", maxsplit=1)[0].strip()
+        if line:
+            lines.append(line)
+    return lines
+
+
 def shell_files() -> list[Path]:
     candidates = [ROOT / "build.sh", ROOT / "clean.sh", ROOT / "run-vm.sh", ROOT / "auto/config"]
     candidates.extend((ROOT / "scripts").rglob("*.sh"))
@@ -36,9 +45,12 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/includes.chroot/etc/os-release",
             "config/includes.chroot/etc/sddm.conf.d/okanos.conf",
             "config/includes.chroot/etc/skel/.config/kwinrc",
+            "config/includes.chroot/etc/skel/.config/baloofilerc",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
             "config/hooks/live/0200-okanos-desktop.hook.chroot",
+            "config/hooks/live/0990-okanos-image-cleanup.hook.chroot",
             "config/hooks/live/0900-okanos-boot-branding.hook.binary",
+            "config/rootfs/excludes",
             "config/includes.chroot/usr/share/wallpapers/OkanOS/contents/images/1920x1080.svg",
             "scripts/test-iso.sh",
             "scripts/check-packages.py",
@@ -59,6 +71,14 @@ class ProjectLayoutTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT)):
                 source = path.read_text(encoding="utf-8")
                 compile(source, str(path), "exec")
+
+    def test_powershell_files_use_utf8_bom_and_crlf(self) -> None:
+        for path in sorted(ROOT.rglob("*.ps1")):
+            with self.subTest(path=path.relative_to(ROOT)):
+                data = path.read_bytes()
+                self.assertTrue(data.startswith(b"\xef\xbb\xbf"))
+                body = data[3:]
+                self.assertNotIn(b"\n", body.replace(b"\r\n", b""))
 
     def test_git_executable_bits(self) -> None:
         result = subprocess.run(
@@ -91,6 +111,10 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertIn('--bootloaders "grub-pc grub-efi"', config)
         self.assertIn("--binary-image iso-hybrid", config)
         self.assertIn("--uefi-secure-boot disable", config)
+        self.assertRegex(config, r"(?m)^\s*--apt-recommends false \\\s*$")
+        self.assertRegex(config, r"(?m)^\s*--apt-indices false \\\s*$")
+        self.assertRegex(config, r"(?m)^\s*--firmware-chroot false \\\s*$")
+        self.assertRegex(config, r"(?m)^\s*--cache-packages true \\\s*$")
 
     def test_base_packages_are_unique_and_complete(self) -> None:
         package_lines = read("config/package-lists/okanos-base.list.chroot").splitlines()
@@ -105,6 +129,11 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "sudo",
             "network-manager",
             "ufw",
+            "firmware-atheros",
+            "firmware-brcm80211",
+            "firmware-iwlwifi",
+            "firmware-mediatek",
+            "firmware-realtek",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -120,6 +149,10 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "xserver-xorg",
             "plasma-nm",
             "firefox-esr",
+            "gwenview",
+            "konsole",
+            "kwrite",
+            "systemsettings",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -138,10 +171,39 @@ class LiveBuildConfigurationTests(unittest.TestCase):
 
         kwin_config = read("config/includes.chroot/etc/skel/.config/kwinrc")
         self.assertIn("[Compositing]", kwin_config)
-        self.assertIn("Enabled=false", kwin_config)
+        self.assertIn("Enabled=true", kwin_config)
 
         desktop_environment = read("config/includes.chroot/etc/environment")
-        self.assertIn("QT_QUICK_BACKEND=software", desktop_environment)
+        self.assertNotIn("QT_QUICK_BACKEND=software", desktop_environment)
+
+        baloo_config = read("config/includes.chroot/etc/skel/.config/baloofilerc")
+        self.assertIn("Indexing-Enabled=false", baloo_config)
+
+    def test_image_size_optimizations(self) -> None:
+        excludes = active_lines("config/rootfs/excludes")
+        self.assertIn("boot/initrd.img-*", excludes)
+        self.assertIn("boot/vmlinuz-*", excludes)
+
+        cleanup_hook = read("config/hooks/live/0990-okanos-image-cleanup.hook.chroot")
+        self.assertIn("rm -rf /var/lib/apt/lists/*", cleanup_hook)
+        self.assertIn("apt-get clean", cleanup_hook)
+
+        build_script = read("build.sh")
+        self.assertNotIn("lb clean --purge", build_script)
+        self.assertIn('as_root mv -f -- "${expected_iso}" "${artifact_tmp}"', build_script)
+        self.assertEqual(1, build_script.count('artifact_hash=$(sha256sum'))
+
+    def test_vm_and_iso_guards(self) -> None:
+        vm_script = read("run-vm.sh")
+        self.assertIn("qemu-system-gui", read("scripts/install-build-deps.sh"))
+        self.assertIn("--accel auto|kvm|tcg", vm_script)
+        self.assertIn("-boot once=d,menu=on", vm_script)
+        self.assertNotIn("-m 8192", vm_script)
+
+        iso_test = read("scripts/test-iso.sh")
+        self.assertIn("^El Torito boot img .* BIOS ", iso_test)
+        self.assertIn("^El Torito boot img .* UEFI ", iso_test)
+        self.assertNotIn("BIOS|0x00", iso_test)
 
     def test_release_metadata_is_consistent(self) -> None:
         release_config = read("config/okanos.conf")

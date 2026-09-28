@@ -11,16 +11,20 @@ source "${PROJECT_ROOT}/config/okanos.conf"
 
 show_help() {
   cat <<'EOF'
-Kullanım: ./build.sh [--check-only] [--no-clean]
+Kullanım: ./build.sh [--check-only] [--no-clean] [--keep-work] [--output-dir DİZİN]
 
   --check-only  Host bağımlılıklarını ve proje yapılandırmasını kontrol eder.
-  --no-clean    Önceki live-build önbelleğini temizlemeden devam eder.
+  --no-clean    Derleme öncesinde mevcut çalışma aşamalarını korur.
+  --keep-work   Başarılı derlemeden sonra chroot/binary çalışma alanını korur.
+  --output-dir  ISO ve yan dosyaları belirtilen dizine yazar.
   -h, --help    Bu yardımı gösterir.
 EOF
 }
 
 clean_first=true
+clean_after=true
 check_only=false
+output_dir="${PROJECT_ROOT}/dist"
 
 while (($# > 0)); do
   case "$1" in
@@ -29,6 +33,14 @@ while (($# > 0)); do
       ;;
     --no-clean)
       clean_first=false
+      ;;
+    --keep-work)
+      clean_after=false
+      ;;
+    --output-dir)
+      (($# >= 2)) || die "--output-dir için bir dizin gerekli."
+      output_dir=$2
+      shift
       ;;
     -h|--help)
       show_help
@@ -68,16 +80,21 @@ fi
 
 cd "${PROJECT_ROOT}"
 
-if [[ ${clean_first} == true ]]; then
-  log "Önceki live-build durumu temizleniyor."
-  if [[ -e config/common || -d chroot || -d binary || -d .build ]]; then
-    as_root lb clean --purge
-  fi
+remove_generated_config() {
+  local generated_config
   for generated_config in binary bootstrap chroot common source; do
     if [[ -e "${PROJECT_ROOT}/config/${generated_config}" ]]; then
       as_root rm -f -- "${PROJECT_ROOT}/config/${generated_config}"
     fi
   done
+}
+
+if [[ ${clean_first} == true ]]; then
+  log "Önceki live-build çalışma alanı temizleniyor; paket önbelleği korunuyor."
+  if [[ -e config/common || -d chroot || -d binary || -d .build ]]; then
+    as_root lb clean
+  fi
+  remove_generated_config
 fi
 
 log "live-build yapılandırması üretiliyor."
@@ -96,22 +113,32 @@ if [[ ! -f ${expected_iso} ]]; then
   expected_iso=${iso_candidates[0]}
 fi
 
-readonly artifact_dir="${PROJECT_ROOT}/dist"
+mkdir -p "${output_dir}"
+artifact_dir=$(CDPATH='' cd -- "${output_dir}" && pwd -P)
+readonly artifact_dir
 readonly artifact_iso="${artifact_dir}/OkanOS-x86_64.iso"
-mkdir -p "${artifact_dir}"
-as_root install -m 0644 -- "${expected_iso}" "${artifact_iso}"
-as_root chown "$(owner_uid):$(owner_gid)" "${artifact_iso}"
+readonly artifact_tmp="${artifact_iso}.tmp"
+readonly checksum_tmp="${artifact_iso}.sha256.tmp"
+readonly build_info_tmp="${artifact_iso}.build-info.tmp"
 
-(
-  cd "${artifact_dir}"
-  sha256sum "$(basename -- "${artifact_iso}")" > "$(basename -- "${artifact_iso}").sha256"
-)
+cleanup_artifact_temps() {
+  rm -f -- "${artifact_tmp}" "${checksum_tmp}" "${build_info_tmp}"
+}
+trap cleanup_artifact_temps EXIT
 
-artifact_bytes=$(stat -c '%s' "${artifact_iso}")
-artifact_hash=$(sha256sum "${artifact_iso}" | awk '{print $1}')
+rm -f -- "${artifact_tmp}" "${checksum_tmp}" "${build_info_tmp}"
+as_root mv -f -- "${expected_iso}" "${artifact_tmp}"
+as_root chmod 0644 "${artifact_tmp}"
+as_root chown "$(owner_uid):$(owner_gid)" "${artifact_tmp}" 2>/dev/null || \
+  warn "Çıktı sahipliği değiştirilemedi; hedef dosya sistemi bunu desteklemiyor olabilir."
+
+artifact_bytes=$(stat -c '%s' "${artifact_tmp}")
+artifact_hash=$(sha256sum "${artifact_tmp}" | awk '{print $1}')
 build_date=$(date --utc '+%Y-%m-%dT%H:%M:%SZ')
 
-cat > "${artifact_iso}.build-info" <<EOF
+printf '%s  %s\n' "${artifact_hash}" "$(basename -- "${artifact_iso}")" > "${checksum_tmp}"
+
+cat > "${build_info_tmp}" <<EOF
 name=${OKANOS_NAME}
 version=${OKANOS_VERSION}
 channel=${OKANOS_CHANNEL}
@@ -122,6 +149,16 @@ built_at=${build_date}
 size_bytes=${artifact_bytes}
 sha256=${artifact_hash}
 EOF
+
+mv -f -- "${checksum_tmp}" "${artifact_iso}.sha256"
+mv -f -- "${build_info_tmp}" "${artifact_iso}.build-info"
+mv -f -- "${artifact_tmp}" "${artifact_iso}"
+
+if [[ ${clean_after} == true ]]; then
+  log "Başarılı derleme çalışma alanı temizleniyor; indirilen paket önbelleği korunuyor."
+  as_root lb clean
+  remove_generated_config
+fi
 
 log "ISO üretildi: ${artifact_iso}"
 log "Boyut: ${artifact_bytes} bayt"

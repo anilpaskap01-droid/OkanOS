@@ -1,0 +1,6 @@
+# The live kernel and initrd are copied to /live by live-build after the
+# SquashFS is created.  Keeping a second copy inside /boot wastes ISO space.
+boot/initrd.img-*
+boot/vmlinuz-*
+boot/System.map-*
+boot/config-*

@@ -1,0 +1,26 @@
+name: Source tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install static analysis tools
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends shellcheck
+      - name: Run source tree tests
+        run: ./tests/test-project.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Windows source tree tests
+        shell: powershell
+        run: .\tests\test-project.ps1

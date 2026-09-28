@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
+export LC_ALL=C
 
 PROJECT_ROOT=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 readonly PROJECT_ROOT
@@ -20,8 +21,10 @@ log "ISO9660 ve El Torito yapısı inceleniyor."
 el_torito_report=$(xorriso -indev "${iso_path}" -report_el_torito plain 2>&1)
 printf '%s\n' "${el_torito_report}"
 
-grep -Eiq 'BIOS|0x00' <<<"${el_torito_report}" || die "Legacy BIOS boot girdisi bulunamadı."
-grep -Eiq 'UEFI|EFI|0xef' <<<"${el_torito_report}" || die "UEFI boot girdisi bulunamadı."
+grep -Eq '^El Torito boot img .* BIOS ' <<<"${el_torito_report}" || \
+  die "Legacy BIOS boot girdisi bulunamadı."
+grep -Eq '^El Torito boot img .* UEFI ' <<<"${el_torito_report}" || \
+  die "UEFI boot girdisi bulunamadı."
 
 iso_listing=$(xorriso -indev "${iso_path}" -find /live -maxdepth 1 -type f -exec lsdl 2>&1)
 grep -Fq 'filesystem.squashfs' <<<"${iso_listing}" || die "Live SquashFS bulunamadı."

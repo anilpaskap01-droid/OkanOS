@@ -8,20 +8,27 @@ readonly PROJECT_ROOT
 source "${PROJECT_ROOT}/scripts/lib/common.sh"
 
 remove_dist=false
-if [[ ${1:-} == --dist ]]; then
-  remove_dist=true
+purge_cache=false
+while (($# > 0)); do
+  case "$1" in
+    --dist) remove_dist=true ;;
+    --purge-cache) purge_cache=true ;;
+    *) die "Kullanım: ./clean.sh [--dist] [--purge-cache]" ;;
+  esac
   shift
-fi
-[[ $# == 0 ]] || die "Kullanım: ./clean.sh [--dist]"
+done
 
 assert_project_root "${PROJECT_ROOT}"
 require_linux_host
 require_command lb live-build
 cd "${PROJECT_ROOT}"
 
-if [[ -e config/common || -d chroot || -d binary || -d .build ]]; then
-  log "live-build çalışma durumu temizleniyor."
+if [[ ${purge_cache} == true && ( -d cache || -e config/common || -d chroot || -d binary || -d .build ) ]]; then
+  log "live-build çalışma durumu ve paket önbelleği temizleniyor."
   as_root lb clean --purge
+elif [[ -e config/common || -d chroot || -d binary || -d .build ]]; then
+  log "live-build çalışma durumu temizleniyor; paket önbelleği korunuyor."
+  as_root lb clean
 else
   log "Temizlenecek live-build çalışma durumu yok."
 fi

@@ -19,7 +19,7 @@ Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 - KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
 - Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları
 - OkanOS masaüstü duvar kâğıdı ve Türkçe grafik oturum
-- 3B hızlandırması olmayan sanal makineler için güvenli yazılımsal masaüstü çizimi
+- Donanıma göre otomatik grafik hızlandırma ve ayrı Safe Graphics açılış seçeneği
 
 Başarılı boot sonunda `okanos` kullanıcısıyla KDE Plasma masaüstü otomatik açılır.
 Diske kurulum sağlayan Calamares henüz yoktur; AŞAMA 3 kapsamındadır.
@@ -56,7 +56,7 @@ Bağımlılıkları kurun, denetleyin ve ISO'yu üretin:
 ```bash
 ./scripts/install-build-deps.sh --with-qemu
 ./build.sh --check-only
-./build.sh
+./build.sh --output-dir /mnt/c/Users/WindowsKullanıcısı/Music/Okanos/dist
 ./scripts/test-iso.sh
 ```
 
@@ -67,6 +67,10 @@ dist/OkanOS-x86_64.iso
 dist/OkanOS-x86_64.iso.sha256
 dist/OkanOS-x86_64.iso.build-info
 ```
+
+Varsayılan build, indirilen paket önbelleğini sonraki build için korur; büyük
+`chroot` ve `binary` çalışma dizinlerini başarıdan sonra otomatik temizler.
+Çalışma alanını hata ayıklama için korumak gerekirse `--keep-work` kullanın.
 
 ## VM testi
 
@@ -81,6 +85,11 @@ QEMU ile Legacy BIOS boot:
 ```bash
 ./run-vm.sh --bios
 ```
+
+Betik KVM erişimini otomatik kullanır, TCG'ye düşerse açıkça uyarır ve host
+belleğine göre güvenli VM kaynakları seçer. Desteklenen bir WSLg/QEMU kurulumunda
+VirGL 3B hızlandırmasını denemek için `./run-vm.sh --uefi --3d`; özel kaynaklar
+için örneğin `--memory 4096 --cpus 4` kullanılabilir.
 
 Windows VirtualBox 7 kuruluysa WSL içinden yeni `OkanOS-Dev` VM'i oluşturup
 başlatmak için:
@@ -107,6 +116,9 @@ python3 ./scripts/check-packages.py
 
 # dist/ çıktısını da temizle
 ./clean.sh --dist
+
+# İndirilen paket önbelleğini de silerek en fazla disk alanını geri al
+./clean.sh --dist --purge-cache
 ```
 
 Ayrıntılar:
