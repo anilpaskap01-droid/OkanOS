@@ -98,9 +98,10 @@ başlatmak için:
 ./run-vm.sh --virtualbox
 ```
 
-Önerilen VM, betikler tarafından 4 CPU, 8 GiB RAM, 64 GiB dinamik disk,
-128 MiB VRAM ve UEFI ile hazırlanır. Var olan aynı adlı VM güvenlik için
-otomatik değiştirilmez.
+VM kaynakları host belleğine göre güvenli biçimde seçilir: QEMU/KVM’de
+varsayılan olarak hosta pay bırakan 4 GiB RAM ve en fazla 4 CPU kullanılır;
+TCG’de CPU sayısı 2 ile sınırlandırılır. Disk 64 GiB dinamik, firmware UEFI
+ve VirtualBox yapılandırması mevcut VM’yi güvenli biçimde yeniden kullanır.
 
 ## Geliştirme komutları
 
