@@ -41,10 +41,10 @@ lb config noauto \
   --source false \
   --zsync false \
   --image-name OkanOS \
-  --iso-application "OkanOS Live" \
-  --iso-preparer "OkanOS live-build pipeline" \
-  --iso-publisher "OkanOS contributors" \
-  --iso-volume "OKANOS_0_2_AMD64" \
-  --bootappend-live "boot=live components hostname=okanos username=okanos locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul quiet" \
+  --iso-application "Gubios Live" \
+  --iso-preparer "Gubios live-build pipeline" \
+  --iso-publisher "Gubios contributors" \
+  --iso-volume "GUBIOS_0_2_AMD64" \
+  --bootappend-live "boot=live components hostname=okanos username=okanos locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul quiet splash" \
   --bootappend-live-failsafe "boot=live components hostname=okanos username=okanos locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul nomodeset noapic noapm nodma nomce nolapic nosmp nosplash vga=normal" \
   "${@}"

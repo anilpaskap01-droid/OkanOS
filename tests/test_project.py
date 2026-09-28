@@ -49,6 +49,7 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/includes.chroot/etc/skel/.config/baloofilerc",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
             "config/hooks/live/0200-okanos-desktop.hook.chroot",
+            "config/hooks/live/0300-gubios-plymouth.hook.chroot",
             "config/hooks/live/0990-okanos-image-cleanup.hook.chroot",
             "config/hooks/live/0900-okanos-boot-branding.hook.binary",
             "config/rootfs/excludes",
@@ -136,6 +137,9 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "firmware-iwlwifi",
             "firmware-mediatek",
             "firmware-realtek",
+            "plymouth",
+            "plymouth-themes",
+            "plymouth-label",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -164,6 +168,18 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertIn("Session=okanos-plasma.desktop", sddm_config)
         self.assertIn("systemctl set-default graphical.target", desktop_hook)
         self.assertIn("systemctl enable sddm.service", desktop_hook)
+
+        plymouth_hook = read("config/hooks/live/0300-gubios-plymouth.hook.chroot")
+        self.assertIn("plymouth-set-default-theme --rebuild-initrd gubios", plymouth_hook)
+        plymouth_theme = read(
+            "config/includes.chroot/usr/share/plymouth/themes/gubios/gubios.plymouth"
+        )
+        self.assertIn("ModuleName=script", plymouth_theme)
+        self.assertIn("ScriptFile=/usr/share/plymouth/themes/gubios/gubios.script", plymouth_theme)
+        plymouth_script = read(
+            "config/includes.chroot/usr/share/plymouth/themes/gubios/gubios.script"
+        )
+        self.assertIn('Image.Text("Gubios"', plymouth_script)
 
         x11_session = read("config/includes.chroot/usr/share/xsessions/okanos-plasma.desktop")
         self.assertIn("Exec=/usr/bin/startplasma-x11", x11_session)

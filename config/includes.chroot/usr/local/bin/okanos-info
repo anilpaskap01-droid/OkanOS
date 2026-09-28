@@ -12,7 +12,7 @@ if [ -r /etc/okanos-release ]; then
   . /etc/okanos-release
 fi
 
-printf '%s\n' "${PRETTY_NAME:-OkanOS}"
+printf '%s\n' "${PRETTY_NAME:-Gubios}"
 printf 'Build:        %s\n' "${BUILD:-${BUILD_ID:-unknown}}"
 printf 'Kernel:       %s\n' "$(uname -sr)"
 printf 'Architecture: %s\n' "$(uname -m)"

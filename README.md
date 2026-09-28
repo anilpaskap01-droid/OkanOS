@@ -1,4 +1,4 @@
-# OkanOS
+# Gubios
 
 OkanOS, Debian Stable tabanlı, kurulabilir bir masaüstü Linux dağıtımı olma
 hedefiyle aşamalı geliştirilen açık kaynaklı bir projedir. Hedef x86_64, UEFI
@@ -18,10 +18,10 @@ Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 - SHA-256 ve build bilgi yan dosyaları
 - KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
 - Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları
-- OkanOS masaüstü duvar kâğıdı ve Türkçe grafik oturum
+- Gubios masaüstü duvar kâğıdı, açılış animasyonu ve Türkçe grafik oturum
 - Donanıma göre otomatik grafik hızlandırma ve ayrı Safe Graphics açılış seçeneği
 
-Başarılı boot sonunda `okanos` kullanıcısıyla KDE Plasma masaüstü otomatik açılır.
+Başarılı boot sonunda `okanos` kullanıcısıyla Gubios KDE Plasma masaüstü otomatik açılır.
 Diske kurulum sağlayan Calamares henüz yoktur; AŞAMA 3 kapsamındadır.
 Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
 
@@ -91,7 +91,7 @@ belleğine göre güvenli VM kaynakları seçer. Desteklenen bir WSLg/QEMU kurul
 VirGL 3B hızlandırmasını denemek için `./run-vm.sh --uefi --3d`; özel kaynaklar
 için örneğin `--memory 4096 --cpus 4` kullanılabilir.
 
-Windows VirtualBox 7 kuruluysa WSL içinden yeni `OkanOS-Dev` VM'i oluşturup
+Windows VirtualBox 7 kuruluysa WSL içinden yeni `Gubios-Dev` VM'i oluşturup
 başlatmak için:
 
 ```bash
@@ -133,10 +133,10 @@ Ayrıntılar:
 
 ## Güvenlik ve gizlilik
 
-OkanOS telemetri içermez. Live imajında uzaktan erişim sunucusu yoktur;
+Gubios telemetri içermez. Live imajında uzaktan erişim sunucusu yoktur;
 SSH servis adları ayrıca maskelenir. Live root hesabı kilitlidir. ISO'ya dahil
 edilen üçüncü taraf Debian paketleri kendi lisanslarıyla dağıtılır.
 
 ## Lisans
 
-OkanOS'a ait betik, yapılandırma ve belgeler [MIT Lisansı](LICENSE) altındadır.
+Gubios'a ait betik, yapılandırma ve belgeler [MIT Lisansı](LICENSE) altındadır.

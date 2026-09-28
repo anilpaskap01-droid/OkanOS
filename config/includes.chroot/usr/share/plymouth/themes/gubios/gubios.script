@@ -1,0 +1,31 @@
+Window.SetBackgroundTopColor(0.02, 0.05, 0.12);
+Window.SetBackgroundBottomColor(0.00, 0.01, 0.04);
+
+logo.image = Image.Text("Gubios", "Sans Bold 42", 0.87, 0.95, 1.0);
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(
+  (Window.GetWidth() - logo.image.GetWidth()) / 2,
+  (Window.GetHeight() - logo.image.GetHeight()) / 2 - 42
+);
+
+tagline.image = Image.Text("Starting your desktop", "Sans 16", 0.57, 0.76, 0.94);
+tagline.sprite = Sprite(tagline.image);
+tagline.sprite.SetPosition(
+  (Window.GetWidth() - tagline.image.GetWidth()) / 2,
+  (Window.GetHeight() + logo.image.GetHeight()) / 2 + 6
+);
+
+spinner.image = Image.Text("●  ●  ●", "Sans Bold 22", 0.22, 0.67, 1.0);
+spinner.sprite = Sprite(spinner.image);
+spinner.sprite.SetPosition(
+  (Window.GetWidth() - spinner.image.GetWidth()) / 2,
+  (Window.GetHeight() + logo.image.GetHeight()) / 2 + 42
+);
+
+fun refresh_callback () {
+  pulse = (Math.Sin(Plymouth.GetTime() * 3.0) + 1.0) / 2.0;
+  logo.sprite.SetOpacity(0.72 + pulse * 0.28);
+  spinner.sprite.SetOpacity(0.45 + pulse * 0.55);
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);

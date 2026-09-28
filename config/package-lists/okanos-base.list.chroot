@@ -4,6 +4,9 @@ live-config
 live-config-systemd
 linux-image-amd64
 systemd-sysv
+plymouth
+plymouth-themes
+plymouth-label
 
 # Accounts, locale and console
 sudo

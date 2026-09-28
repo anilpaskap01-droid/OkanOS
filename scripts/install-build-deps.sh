@@ -42,7 +42,7 @@ fi
 
 log "APT paket indeksleri güncelleniyor."
 as_root apt-get update
-log "OkanOS build bağımlılıkları kuruluyor."
+log "Gubios build bağımlılıkları kuruluyor."
 as_root env DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends "${packages[@]}"
 
 if [[ ${with_qemu} == true && -e /dev/kvm ]] && getent group kvm >/dev/null 2>&1; then

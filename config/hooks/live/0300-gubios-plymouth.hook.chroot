@@ -1,0 +1,13 @@
+#!/bin/sh
+
+set -eu
+
+# Select the Gubios script theme and include it in the live initramfs.  The
+# explicit checks keep a partial package install from producing a silent,
+# text-only boot.
+command -v plymouth-set-default-theme >/dev/null 2>&1 || {
+  printf '%s\n' 'Gubios: plymouth-set-default-theme bulunamadı.' >&2
+  exit 1
+}
+
+plymouth-set-default-theme --rebuild-initrd gubios

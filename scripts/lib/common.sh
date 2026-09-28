@@ -3,15 +3,15 @@
 set -Eeuo pipefail
 
 log() {
-  printf '[OkanOS] %s\n' "$*"
+  printf '[Gubios] %s\n' "$*"
 }
 
 warn() {
-  printf '[OkanOS] UYARI: %s\n' "$*" >&2
+  printf '[Gubios] UYARI: %s\n' "$*" >&2
 }
 
 die() {
-  printf '[OkanOS] HATA: %s\n' "$*" >&2
+  printf '[Gubios] HATA: %s\n' "$*" >&2
   exit 1
 }
 

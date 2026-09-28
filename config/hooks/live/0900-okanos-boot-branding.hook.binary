@@ -5,7 +5,7 @@ set -eu
 if [ -d boot/grub ]; then
   grub_config='boot/grub/config.cfg'
   if [ ! -f "${grub_config}" ]; then
-    printf '%s\n' 'OkanOS: generated GRUB configuration is missing.' >&2
+    printf '%s\n' 'Gubios: generated GRUB configuration is missing.' >&2
     exit 1
   fi
 
@@ -15,7 +15,7 @@ if [ -d boot/grub ]; then
 
   set -- ../cache/packages.binary/grub-common_*.deb
   if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-    printf '%s\n' 'OkanOS: cached grub-common package is missing or ambiguous.' >&2
+    printf '%s\n' 'Gubios: cached grub-common package is missing or ambiguous.' >&2
     exit 1
   fi
 
@@ -28,7 +28,7 @@ if [ -d boot/grub ]; then
   dpkg-deb -x "$1" "${font_root}"
   grub_font="${font_root}/usr/share/grub/unicode.pf2"
   if [ ! -f "${grub_font}" ]; then
-    printf '%s\n' 'OkanOS: unicode.pf2 is missing from the cached grub-common package.' >&2
+    printf '%s\n' 'Gubios: unicode.pf2 is missing from the cached grub-common package.' >&2
     exit 1
   fi
   install -D -m 0644 "${grub_font}" boot/grub/fonts/unicode.pf2
@@ -37,15 +37,15 @@ if [ -d boot/grub ]; then
 
   find boot/grub -type f -name '*.cfg' -exec \
     sed -i \
-      -e 's/Debian GNU\/Linux/OkanOS/g' \
-      -e 's/Debian Live/OkanOS Live/g' \
-      -e 's/Live system/OkanOS Live/g' \
+      -e 's/Debian GNU\/Linux/Gubios/g' \
+      -e 's/Debian Live/Gubios Live/g' \
+      -e 's/Live system/Gubios Live/g' \
       {} +
 
   # The stock live-build splash contains Debian artwork.  Keep the boot menu
-  # neutral until the dedicated OkanOS GRUB theme is ready.
+  # neutral until the dedicated Gubios GRUB theme is ready.
   rm -f boot/grub/splash.png
 fi
 
 mkdir -p .disk
-printf '%s\n' 'OkanOS 0.2 Developer Preview amd64' > .disk/info
+printf '%s\n' 'Gubios 0.2 Developer Preview amd64' > .disk/info

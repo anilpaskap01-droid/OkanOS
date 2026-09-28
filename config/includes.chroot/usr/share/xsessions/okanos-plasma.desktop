@@ -3,5 +3,5 @@ Type=XSession
 Exec=/usr/bin/startplasma-x11
 TryExec=/usr/bin/startplasma-x11
 DesktopNames=KDE
-Name=OkanOS Plasma
-Comment=OkanOS Plasma desktop
+Name=Gubios Plasma
+Comment=Gubios Plasma desktop

@@ -10,7 +10,7 @@ wallpaper=/usr/share/wallpapers/OkanOS/contents/images/1920x1080.svg
 mkdir -p -- "${config_home}"
 
 # Plasma's stock layout already provides the familiar bottom panel, launcher,
-# task manager and system tray.  Apply OkanOS artwork without replacing it.
+# task manager and system tray.  Apply Gubios artwork without replacing it.
 plasma-apply-colorscheme BreezeLight >/dev/null 2>&1 || true
 plasma-apply-cursortheme breeze_cursors >/dev/null 2>&1 || true
 plasma-apply-wallpaperimage "${wallpaper}" >/dev/null 2>&1 || true

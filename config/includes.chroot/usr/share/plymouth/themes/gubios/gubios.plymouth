@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Gubios
+Description=Gubios animated boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/gubios
+ScriptFile=/usr/share/plymouth/themes/gubios/gubios.script

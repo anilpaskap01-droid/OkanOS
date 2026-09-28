@@ -24,6 +24,7 @@ required_paths=(
   config/rootfs/excludes
   config/hooks/live/0100-okanos-baseline.hook.chroot
   config/hooks/live/0200-okanos-desktop.hook.chroot
+  config/hooks/live/0300-gubios-plymouth.hook.chroot
   config/hooks/live/0990-okanos-image-cleanup.hook.chroot
   config/hooks/live/0900-okanos-boot-branding.hook.binary
 )
@@ -57,6 +58,7 @@ duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' \
 
 for required_package in \
   live-boot live-config linux-image-amd64 sudo user-setup network-manager ufw \
+  plymouth plymouth-themes plymouth-label \
   firmware-atheros firmware-brcm80211 firmware-iwlwifi firmware-mediatek firmware-realtek; do
   grep -Eq "^${required_package}$" "${base_package_list}" || die "Gerekli paket eksik: ${required_package}"
 done
