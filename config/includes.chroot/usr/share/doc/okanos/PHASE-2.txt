@@ -1,0 +1,13 @@
+OkanOS AŞAMA 2
+===============
+
+Bu Live sistem KDE Plasma grafik masaüstüyle açılır. Alt panelde uygulama
+menüsü, açık pencere düğmeleri ve sistem tepsisi bulunur. Dolphin dosya
+yöneticisi ve Firefox ESR uygulama menüsünden başlatılabilir.
+
+Live kullanıcı: okanos
+Oturum:         Plasma (X11)
+Masaüstü ağı:   NetworkManager
+
+Bu önizleme henüz diske kurulum aracı içermez. Calamares yükleyici AŞAMA 3
+kapsamındadır.

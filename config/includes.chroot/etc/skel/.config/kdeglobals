@@ -1,0 +1,13 @@
+[General]
+ColorScheme=BreezeLight
+Name=OkanOS
+
+[Icons]
+Theme=breeze
+
+[KDE]
+SingleClick=false
+
+[Locale]
+Country=tr
+Language=tr

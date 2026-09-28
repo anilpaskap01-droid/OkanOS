@@ -17,7 +17,7 @@ def shell_files() -> list[Path]:
     candidates = [ROOT / "build.sh", ROOT / "clean.sh", ROOT / "run-vm.sh", ROOT / "auto/config"]
     candidates.extend((ROOT / "scripts").rglob("*.sh"))
     candidates.extend((ROOT / "config/hooks").rglob("*.hook.*"))
-    candidates.append(ROOT / "config/includes.chroot/usr/local/bin/okanos-info")
+    candidates.extend((ROOT / "config/includes.chroot/usr/local/bin").rglob("*"))
     return sorted(set(candidates))
 
 
@@ -30,9 +30,13 @@ class ProjectLayoutTests(unittest.TestCase):
             "auto/config",
             "config/okanos.conf",
             "config/package-lists/okanos-base.list.chroot",
+            "config/package-lists/okanos-desktop.list.chroot",
             "config/includes.chroot/etc/os-release",
+            "config/includes.chroot/etc/sddm.conf.d/okanos.conf",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
+            "config/hooks/live/0200-okanos-desktop.hook.chroot",
             "config/hooks/live/0900-okanos-boot-branding.hook.binary",
+            "config/includes.chroot/usr/share/wallpapers/OkanOS/contents/images/1920x1080.svg",
             "scripts/test-iso.sh",
             "scripts/check-packages.py",
             "scripts/run-virtualbox.ps1",
@@ -100,6 +104,28 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "ufw",
         }
         self.assertEqual(set(), required.difference(packages))
+
+    def test_desktop_packages_and_graphical_login(self) -> None:
+        package_lines = read("config/package-lists/okanos-desktop.list.chroot").splitlines()
+        packages = [line.split("#", maxsplit=1)[0].strip() for line in package_lines]
+        packages = [package for package in packages if package]
+        self.assertEqual(len(packages), len(set(packages)))
+        required = {
+            "kde-plasma-desktop",
+            "kwin-x11",
+            "sddm",
+            "xserver-xorg",
+            "plasma-nm",
+            "firefox-esr",
+        }
+        self.assertEqual(set(), required.difference(packages))
+
+        sddm_config = read("config/includes.chroot/etc/sddm.conf.d/okanos.conf")
+        desktop_hook = read("config/hooks/live/0200-okanos-desktop.hook.chroot")
+        self.assertIn("User=okanos", sddm_config)
+        self.assertIn("Session=plasmax11", sddm_config)
+        self.assertIn("systemctl set-default graphical.target", desktop_hook)
+        self.assertIn("systemctl enable sddm.service", desktop_hook)
 
     def test_release_metadata_is_consistent(self) -> None:
         release_config = read("config/okanos.conf")

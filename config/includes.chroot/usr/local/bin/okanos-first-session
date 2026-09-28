@@ -1,0 +1,18 @@
+#!/bin/sh
+
+set -u
+
+config_home=${XDG_CONFIG_HOME:-"${HOME}/.config"}
+marker="${config_home}/okanos-first-session.done"
+wallpaper=/usr/share/wallpapers/OkanOS/contents/images/1920x1080.svg
+
+[ ! -e "${marker}" ] || exit 0
+mkdir -p -- "${config_home}"
+
+# Plasma's stock layout already provides the familiar bottom panel, launcher,
+# task manager and system tray.  Apply OkanOS artwork without replacing it.
+plasma-apply-colorscheme BreezeLight >/dev/null 2>&1 || true
+plasma-apply-cursortheme breeze_cursors >/dev/null 2>&1 || true
+plasma-apply-wallpaperimage "${wallpaper}" >/dev/null 2>&1 || true
+
+: > "${marker}"

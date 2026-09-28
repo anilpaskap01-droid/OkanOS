@@ -4,9 +4,9 @@ OkanOS, Debian Stable tabanlı, kurulabilir bir masaüstü Linux dağıtımı ol
 hedefiyle aşamalı geliştirilen açık kaynaklı bir projedir. Hedef x86_64, UEFI
 ve mümkün olduğunda Legacy BIOS desteğidir.
 
-## Mevcut durum: AŞAMA 1
+## Mevcut durum: AŞAMA 2
 
-Bu depo şu anda **minimum boot edilebilir Live ISO** üretir:
+Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 
 - Debian 13 “Trixie” tabanı
 - amd64 / x86_64 mimarisi
@@ -16,10 +16,13 @@ Bu depo şu anda **minimum boot edilebilir Live ISO** üretir:
 - NetworkManager, yaygın ağ/GPU firmware paketleri ve temel tanılama araçları
 - kilitli root hesabı, kapalı SSH servisleri ve varsayılan UFW
 - SHA-256 ve build bilgi yan dosyaları
+- KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
+- Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları
+- OkanOS masaüstü duvar kâğıdı ve Türkçe grafik oturum
 
-Bu aşamada grafik masaüstü ve yükleyici **yoktur**. Başarılı boot sonunda metin
-tabanlı Live oturuma girilir. KDE Plasma ve OkanOS görsel kimliği AŞAMA 2;
-Calamares AŞAMA 3; Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
+Başarılı boot sonunda `okanos` kullanıcısıyla KDE Plasma masaüstü otomatik açılır.
+Diske kurulum sağlayan Calamares henüz yoktur; AŞAMA 3 kapsamındadır.
+Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
 
 ## Hızlı başlangıç — WSL2 Ubuntu
 
@@ -109,13 +112,14 @@ Ayrıntılar:
 
 - [Mimari](docs/ARCHITECTURE.md)
 - [Build sistemi](docs/BUILD.md)
-- [AŞAMA 1 kapsamı ve bilinen sınırlar](docs/PHASE-1.md)
+- [AŞAMA 1 kapsamı](docs/PHASE-1.md)
+- [AŞAMA 2 masaüstü kapsamı](docs/PHASE-2.md)
 - [Test planı](docs/TESTING.md)
 - [Yol haritası](docs/ROADMAP.md)
 
 ## Güvenlik ve gizlilik
 
-OkanOS telemetri içermez. AŞAMA 1 imajında uzaktan erişim sunucusu yoktur;
+OkanOS telemetri içermez. Live imajında uzaktan erişim sunucusu yoktur;
 SSH servis adları ayrıca maskelenir. Live root hesabı kilitlidir. ISO'ya dahil
 edilen üçüncü taraf Debian paketleri kendi lisanslarıyla dağıtılır.
 

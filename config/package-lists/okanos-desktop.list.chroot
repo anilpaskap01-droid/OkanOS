@@ -1,0 +1,37 @@
+# KDE Plasma desktop and graphical login
+kde-plasma-desktop
+kwin-x11
+sddm
+sddm-theme-breeze
+xserver-xorg
+
+# Desktop hardware and system integration
+bluedevil
+bluez
+plasma-nm
+plasma-pa
+powerdevil
+pipewire-audio
+wireplumber
+udisks2
+upower
+xdg-user-dirs
+xdg-utils
+
+# Everyday graphical applications
+ark
+firefox-esr
+firefox-esr-l10n-tr
+kcalc
+kde-spectacle
+okular
+plasma-systemmonitor
+
+# Graphics, fonts and consistent application styling
+breeze-gtk-theme
+fonts-liberation
+fonts-noto-color-emoji
+fonts-noto-core
+libgl1-mesa-dri
+mesa-utils
+mesa-vulkan-drivers

@@ -5,8 +5,8 @@ doğrulandıktan sonra başlar.
 
 | Aşama | Kapsam | Durum |
 |---|---|---|
-| 1 | Minimum Debian Live ISO; amd64; UEFI + BIOS; build/test altyapısı | Geliştiriliyor |
-| 2 | KDE Plasma masaüstü ve özgün OkanOS markalama | Başlanmadı |
+| 1 | Minimum Debian Live ISO; amd64; UEFI + BIOS; build/test altyapısı | Tamamlandı |
+| 2 | KDE Plasma masaüstü ve özgün OkanOS markalama | Geliştiriliyor |
 | 3 | OkanOS temalı Calamares yükleyici | Başlanmadı |
 | 4 | ext4 hedefe kurulum ve GRUB ile kurulu sistem açılışı | Başlanmadı |
 | 5 | Wine, EXE/MSI ilişkilendirmeleri ve grafiksel çalıştırıcı | Başlanmadı |

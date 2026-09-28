@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OkanOS masaüstü hazırlığı
+Comment=OkanOS görünümünü ilk oturumda uygular
+Exec=/usr/local/bin/okanos-first-session
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

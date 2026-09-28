@@ -15,9 +15,12 @@ required_paths=(
   auto/config
   config/okanos.conf
   config/package-lists/okanos-base.list.chroot
+  config/package-lists/okanos-desktop.list.chroot
   config/includes.chroot/etc/os-release
   config/includes.chroot/etc/live/config.conf.d/okanos.conf
+  config/includes.chroot/etc/sddm.conf.d/okanos.conf
   config/hooks/live/0100-okanos-baseline.hook.chroot
+  config/hooks/live/0200-okanos-desktop.hook.chroot
   config/hooks/live/0900-okanos-boot-branding.hook.binary
 )
 
@@ -36,13 +39,23 @@ grep -Fq -- '--bootloaders "grub-pc grub-efi"' "${PROJECT_ROOT}/auto/config" || 
 grep -Fq -- '--uefi-secure-boot disable' "${PROJECT_ROOT}/auto/config" || \
   die "AŞAMA 1 Secure Boot politikası açık değil."
 
-package_list="${PROJECT_ROOT}/config/package-lists/okanos-base.list.chroot"
-duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' "${package_list}" | sort | uniq -d)
-[[ -z ${duplicates} ]] || die "Paket listesinde tekrar var: ${duplicates}"
+base_package_list="${PROJECT_ROOT}/config/package-lists/okanos-base.list.chroot"
+desktop_package_list="${PROJECT_ROOT}/config/package-lists/okanos-desktop.list.chroot"
+duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' \
+  "${base_package_list}" "${desktop_package_list}" | sort | uniq -d)
+[[ -z ${duplicates} ]] || die "Paket listelerinde tekrar var: ${duplicates}"
 
 for required_package in live-boot live-config linux-image-amd64 sudo network-manager ufw; do
-  grep -Eq "^${required_package}$" "${package_list}" || die "Gerekli paket eksik: ${required_package}"
+  grep -Eq "^${required_package}$" "${base_package_list}" || die "Gerekli paket eksik: ${required_package}"
 done
+
+for required_package in kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr; do
+  grep -Eq "^${required_package}$" "${desktop_package_list}" || \
+    die "Gerekli masaüstü paketi eksik: ${required_package}"
+done
+
+grep -Fq 'Session=plasmax11' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
+  die "SDDM Plasma oturumu yapılandırılmamış."
 
 if grep -RInE 'example\.invalid|PLACEHOLDER|FIXME|TODO' \
   --exclude='validate-config.sh' \

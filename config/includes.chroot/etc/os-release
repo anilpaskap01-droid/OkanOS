@@ -1,9 +1,9 @@
-PRETTY_NAME="OkanOS 0.1 Developer Preview"
+PRETTY_NAME="OkanOS 0.2 Developer Preview"
 NAME="OkanOS"
-VERSION_ID="0.1"
-VERSION="0.1 Developer Preview"
+VERSION_ID="0.2"
+VERSION="0.2 Developer Preview"
 VERSION_CODENAME=trixie
 ID=okanos
 ID_LIKE=debian
-BUILD_ID="1001"
+BUILD_ID="2001"
 ANSI_COLOR="38;2;43;111;232"

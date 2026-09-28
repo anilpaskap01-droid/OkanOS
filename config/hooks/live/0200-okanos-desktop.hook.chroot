@@ -1,0 +1,10 @@
+#!/bin/sh
+
+set -eu
+
+# Boot into the graphical desktop and make SDDM the active display manager.
+systemctl set-default graphical.target >/dev/null
+systemctl enable sddm.service >/dev/null
+
+# Do not start a package update in the middle of a disposable Live session.
+systemctl disable packagekit.service >/dev/null 2>&1 || true

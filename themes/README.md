@@ -1,4 +1,5 @@
 # Tema durumu
 
-KDE Plasma, SDDM, GRUB grafik teması ve Plymouth teması AŞAMA 2 kapsamındadır.
-AŞAMA 1'de yalnızca güvenilir önyükleme zinciri kurulacaktır.
+KDE Plasma, Breeze tabanlı açık renk görünüm, SDDM ve OkanOS masaüstü duvar
+kâğıdı AŞAMA 2 kapsamında etkinleştirilmiştir. Özgün GRUB ve Plymouth temaları
+ileriki görsel iyileştirme çalışmalarına bırakılmıştır.
