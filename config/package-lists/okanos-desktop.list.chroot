@@ -1,6 +1,6 @@
 # KDE Plasma desktop and graphical login
 kde-plasma-desktop
-kwin-x11
+kwin-wayland
 sddm
 sddm-theme-breeze
 xserver-xorg

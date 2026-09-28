@@ -2,11 +2,10 @@
 
 set -eu
 
-# live-config 20240525 still maps startplasma-x11 to plasma.desktop.  Plasma 6
-# uses that name for Wayland and provides plasmax11.desktop for X11 instead.
 # Rewrite the generated file after live-config and immediately before SDDM.
+# plasma.desktop is the session shipped by Debian 13's Plasma 6 image.
 cat > /etc/sddm.conf <<'EOF'
 [Autologin]
 User=okanos
-Session=plasmax11.desktop
+Session=plasma.desktop
 EOF

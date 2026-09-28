@@ -144,7 +144,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertEqual(len(packages), len(set(packages)))
         required = {
             "kde-plasma-desktop",
-            "kwin-x11",
+            "kwin-wayland",
             "sddm",
             "xserver-xorg",
             "plasma-nm",
@@ -159,7 +159,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         sddm_config = read("config/includes.chroot/etc/sddm.conf.d/okanos.conf")
         desktop_hook = read("config/hooks/live/0200-okanos-desktop.hook.chroot")
         self.assertIn("User=okanos", sddm_config)
-        self.assertIn("Session=plasmax11.desktop", sddm_config)
+        self.assertIn("Session=plasma.desktop", sddm_config)
         self.assertIn("systemctl set-default graphical.target", desktop_hook)
         self.assertIn("systemctl enable sddm.service", desktop_hook)
 
