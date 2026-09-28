@@ -3,16 +3,27 @@
 set -eu
 
 if [ -d boot/grub ]; then
-  grub_font='../chroot/usr/share/grub/unicode.pf2'
-  if [ ! -f "${grub_font}" ]; then
-    printf '%s\n' 'OkanOS: GRUB unicode font is missing from the build chroot.' >&2
+  set -- ../cache/packages.binary/grub-common_*.deb
+  if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+    printf '%s\n' 'OkanOS: cached grub-common package is missing or ambiguous.' >&2
     exit 1
   fi
 
   # live-build's GRUB configuration loads this font but does not always copy
-  # it into the ISO when APT recommends are disabled.  Keep the boot menu
-  # readable without pulling a large recommendation chain into the image.
+  # it into the ISO when APT recommends are disabled. live-build removes the
+  # temporary GRUB packages before binary hooks run, so extract only the font
+  # from the already downloaded package instead of retaining the whole package.
+  font_root=$(mktemp -d)
+  trap 'rm -rf -- "${font_root}"' EXIT HUP INT TERM
+  dpkg-deb -x "$1" "${font_root}"
+  grub_font="${font_root}/usr/share/grub/unicode.pf2"
+  if [ ! -f "${grub_font}" ]; then
+    printf '%s\n' 'OkanOS: unicode.pf2 is missing from the cached grub-common package.' >&2
+    exit 1
+  fi
   install -m 0644 "${grub_font}" boot/grub/unicode.pf2
+  rm -rf -- "${font_root}"
+  trap - EXIT HUP INT TERM
 
   find boot/grub -type f -name '*.cfg' -exec \
     sed -i \

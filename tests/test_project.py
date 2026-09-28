@@ -195,7 +195,8 @@ class LiveBuildConfigurationTests(unittest.TestCase):
 
         boot_hook = read("config/hooks/live/0900-okanos-boot-branding.hook.binary")
         self.assertIn("boot/grub/unicode.pf2", boot_hook)
-        self.assertIn("../chroot/usr/share/grub/unicode.pf2", boot_hook)
+        self.assertIn("../cache/packages.binary/grub-common_*.deb", boot_hook)
+        self.assertIn("dpkg-deb -x", boot_hook)
 
     def test_vm_and_iso_guards(self) -> None:
         vm_script = read("run-vm.sh")
