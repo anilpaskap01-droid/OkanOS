@@ -197,6 +197,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertIn("boot/grub/fonts/unicode.pf2", boot_hook)
         self.assertIn("../cache/packages.binary/grub-common_*.deb", boot_hook)
         self.assertIn("dpkg-deb -x", boot_hook)
+        self.assertIn("set timeout=5", boot_hook)
 
     def test_vm_and_iso_guards(self) -> None:
         vm_script = read("run-vm.sh")

@@ -3,6 +3,16 @@
 set -eu
 
 if [ -d boot/grub ]; then
+  grub_config='boot/grub/config.cfg'
+  if [ ! -f "${grub_config}" ]; then
+    printf '%s\n' 'OkanOS: generated GRUB configuration is missing.' >&2
+    exit 1
+  fi
+
+  # Boot the highlighted live session automatically while still leaving a
+  # short window for fail-safe mode and firmware utilities.
+  sed -i '/^set default=/a set timeout_style=menu\nset timeout=5' "${grub_config}"
+
   set -- ../cache/packages.binary/grub-common_*.deb
   if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
     printf '%s\n' 'OkanOS: cached grub-common package is missing or ambiguous.' >&2
