@@ -18,6 +18,7 @@ def shell_files() -> list[Path]:
     candidates.extend((ROOT / "scripts").rglob("*.sh"))
     candidates.extend((ROOT / "config/hooks").rglob("*.hook.*"))
     candidates.extend((ROOT / "config/includes.chroot/usr/local/bin").rglob("*"))
+    candidates.extend((ROOT / "config/includes.chroot/usr/local/sbin").rglob("*"))
     return sorted(set(candidates))
 
 
@@ -123,9 +124,15 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         sddm_config = read("config/includes.chroot/etc/sddm.conf.d/okanos.conf")
         desktop_hook = read("config/hooks/live/0200-okanos-desktop.hook.chroot")
         self.assertIn("User=okanos", sddm_config)
-        self.assertIn("Session=plasmax11", sddm_config)
+        self.assertIn("Session=plasmax11.desktop", sddm_config)
         self.assertIn("systemctl set-default graphical.target", desktop_hook)
         self.assertIn("systemctl enable sddm.service", desktop_hook)
+
+        sddm_drop_in = read(
+            "config/includes.chroot/etc/systemd/system/sddm.service.d/okanos-live.conf"
+        )
+        self.assertIn("After=live-config.service", sddm_drop_in)
+        self.assertIn("ExecStartPre=/usr/local/sbin/okanos-configure-sddm", sddm_drop_in)
 
     def test_release_metadata_is_consistent(self) -> None:
         release_config = read("config/okanos.conf")

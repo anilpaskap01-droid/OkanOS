@@ -54,7 +54,7 @@ for required_package in kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm 
     die "Gerekli masaüstü paketi eksik: ${required_package}"
 done
 
-grep -Fq 'Session=plasmax11' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
+grep -Fq 'Session=plasmax11.desktop' "${PROJECT_ROOT}/config/includes.chroot/etc/sddm.conf.d/okanos.conf" || \
   die "SDDM Plasma oturumu yapılandırılmamış."
 
 if grep -RInE 'example\.invalid|PLACEHOLDER|FIXME|TODO' \
