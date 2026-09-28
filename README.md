@@ -99,8 +99,8 @@ başlatmak için:
 ```
 
 VM kaynakları host belleğine göre güvenli biçimde seçilir: QEMU/KVM’de
-varsayılan olarak hosta pay bırakan 4 GiB RAM ve en fazla 4 CPU kullanılır;
-TCG’de CPU sayısı 2 ile sınırlandırılır. Disk 64 GiB dinamik, firmware UEFI
+varsayılan olarak hosta pay bırakan 3 GiB RAM ve düşük bellekli WSL’de 2 CPU
+kullanılır; daha güçlü hostlarda en fazla 4 CPU seçilir. Disk 64 GiB dinamik, firmware UEFI
 ve VirtualBox yapılandırması mevcut VM’yi güvenli biçimde yeniden kullanır.
 
 ## Geliştirme komutları

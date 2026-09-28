@@ -117,6 +117,11 @@ fi
 if [[ -z ${cpu_count} ]]; then
   cpu_count=$host_cpus
   ((cpu_count > 4)) && cpu_count=4
+  # Keep the Windows/WSL host responsive while Plasma is running. Users who
+  # have more headroom can still opt into additional vCPUs explicitly.
+  if [[ ${hypervisor} == qemu && ${host_memory_mib} -lt 12288 && ${cpu_count} -gt 2 ]]; then
+    cpu_count=2
+  fi
   if [[ ${hypervisor} == qemu && ${selected_accel} == tcg && ${cpu_count} -gt 2 ]]; then
     cpu_count=2
   fi
@@ -124,9 +129,9 @@ fi
 
 if [[ -z ${memory_mib} ]]; then
   if ((host_memory_mib >= 7168)); then
-    memory_mib=4096
-  elif ((host_memory_mib >= 5120)); then
     memory_mib=3072
+  elif ((host_memory_mib >= 5120)); then
+    memory_mib=2560
   elif ((host_memory_mib >= 3072)); then
     memory_mib=2048
   else
