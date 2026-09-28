@@ -1,0 +1,34 @@
+# live-build generated state
+/.build/
+/binary/
+/cache/
+/chroot/
+/local/
+/tmp/
+/config/binary
+/config/bootstrap
+/config/chroot
+/config/common
+/config/source
+/*.iso
+/*.img
+/build.log
+
+# Release artifacts (keep the directory itself)
+/dist/*
+!/dist/.gitkeep
+
+# Local VM state
+/.vm/
+/*.vdi
+/*.vmdk
+/*.qcow2
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
