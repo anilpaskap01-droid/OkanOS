@@ -12,7 +12,19 @@
 /config/source
 /*.iso
 /*.img
+/*.contents
+/*.files
+/*.packages
+/binary.modified_timestamps
+/chroot.files
+/chroot.packages.*
 /build.log
+
+# Additional files generated inside live-build's config tree
+/config/hooks/live/0010-disable-kexec-tools.hook.chroot
+/config/hooks/live/0050-disable-sysvinit-tmpfs.hook.chroot
+/config/hooks/normal/
+/config/package-lists/live.list.chroot
 
 # Release artifacts (keep the directory itself)
 /dist/*

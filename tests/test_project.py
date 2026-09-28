@@ -67,8 +67,13 @@ class ProjectLayoutTests(unittest.TestCase):
             modes[path] = metadata.split()[0]
         for path in shell_files():
             relative = path.relative_to(ROOT).as_posix()
+            # live-build adds its own untracked hooks below config/hooks while
+            # assembling an image. Only repository-owned scripts have a Git
+            # executable bit that this test can meaningfully validate.
+            if relative not in modes:
+                continue
             with self.subTest(path=relative):
-                self.assertEqual("100755", modes.get(relative))
+                self.assertEqual("100755", modes[relative])
 
 
 class LiveBuildConfigurationTests(unittest.TestCase):
