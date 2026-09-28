@@ -32,6 +32,7 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/okanos.conf",
             "config/package-lists/okanos-base.list.chroot",
             "config/package-lists/okanos-desktop.list.chroot",
+            "config/includes.chroot/etc/environment",
             "config/includes.chroot/etc/os-release",
             "config/includes.chroot/etc/sddm.conf.d/okanos.conf",
             "config/includes.chroot/etc/skel/.config/kwinrc",
@@ -138,6 +139,9 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         kwin_config = read("config/includes.chroot/etc/skel/.config/kwinrc")
         self.assertIn("[Compositing]", kwin_config)
         self.assertIn("Enabled=false", kwin_config)
+
+        desktop_environment = read("config/includes.chroot/etc/environment")
+        self.assertIn("QT_QUICK_BACKEND=software", desktop_environment)
 
     def test_release_metadata_is_consistent(self) -> None:
         release_config = read("config/okanos.conf")

@@ -19,6 +19,7 @@ Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 - KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
 - Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları
 - OkanOS masaüstü duvar kâğıdı ve Türkçe grafik oturum
+- 3B hızlandırması olmayan sanal makineler için güvenli yazılımsal masaüstü çizimi
 
 Başarılı boot sonunda `okanos` kullanıcısıyla KDE Plasma masaüstü otomatik açılır.
 Diske kurulum sağlayan Calamares henüz yoktur; AŞAMA 3 kapsamındadır.
