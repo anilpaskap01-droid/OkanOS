@@ -194,7 +194,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertEqual(1, build_script.count('artifact_hash=$(sha256sum'))
 
         boot_hook = read("config/hooks/live/0900-okanos-boot-branding.hook.binary")
-        self.assertIn("boot/grub/unicode.pf2", boot_hook)
+        self.assertIn("boot/grub/fonts/unicode.pf2", boot_hook)
         self.assertIn("../cache/packages.binary/grub-common_*.deb", boot_hook)
         self.assertIn("dpkg-deb -x", boot_hook)
 

@@ -21,7 +21,7 @@ if [ -d boot/grub ]; then
     printf '%s\n' 'OkanOS: unicode.pf2 is missing from the cached grub-common package.' >&2
     exit 1
   fi
-  install -m 0644 "${grub_font}" boot/grub/unicode.pf2
+  install -D -m 0644 "${grub_font}" boot/grub/fonts/unicode.pf2
   rm -rf -- "${font_root}"
   trap - EXIT HUP INT TERM
 
