@@ -193,6 +193,10 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertIn('as_root mv -f -- "${expected_iso}" "${artifact_tmp}"', build_script)
         self.assertEqual(1, build_script.count('artifact_hash=$(sha256sum'))
 
+        boot_hook = read("config/hooks/live/0900-okanos-boot-branding.hook.binary")
+        self.assertIn("boot/grub/unicode.pf2", boot_hook)
+        self.assertIn("../chroot/usr/share/grub/unicode.pf2", boot_hook)
+
     def test_vm_and_iso_guards(self) -> None:
         vm_script = read("run-vm.sh")
         self.assertIn("qemu-system-gui", read("scripts/install-build-deps.sh"))

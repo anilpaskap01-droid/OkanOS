@@ -3,6 +3,17 @@
 set -eu
 
 if [ -d boot/grub ]; then
+  grub_font='../chroot/usr/share/grub/unicode.pf2'
+  if [ ! -f "${grub_font}" ]; then
+    printf '%s\n' 'OkanOS: GRUB unicode font is missing from the build chroot.' >&2
+    exit 1
+  fi
+
+  # live-build's GRUB configuration loads this font but does not always copy
+  # it into the ISO when APT recommends are disabled.  Keep the boot menu
+  # readable without pulling a large recommendation chain into the image.
+  install -m 0644 "${grub_font}" boot/grub/unicode.pf2
+
   find boot/grub -type f -name '*.cfg' -exec \
     sed -i \
       -e 's/Debian GNU\/Linux/OkanOS/g' \
