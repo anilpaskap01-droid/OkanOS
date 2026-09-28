@@ -128,6 +128,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "live-config-systemd",
             "linux-image-amd64",
             "sudo",
+            "user-setup",
             "network-manager",
             "ufw",
             "firmware-atheros",

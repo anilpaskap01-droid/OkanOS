@@ -56,7 +56,7 @@ duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' \
 [[ -z ${duplicates} ]] || die "Paket listelerinde tekrar var: ${duplicates}"
 
 for required_package in \
-  live-boot live-config linux-image-amd64 sudo network-manager ufw \
+  live-boot live-config linux-image-amd64 sudo user-setup network-manager ufw \
   firmware-atheros firmware-brcm80211 firmware-iwlwifi firmware-mediatek firmware-realtek; do
   grep -Eq "^${required_package}$" "${base_package_list}" || die "Gerekli paket eksik: ${required_package}"
 done
