@@ -1,0 +1,12 @@
+OkanOS AŞAMA 1
+==============
+
+Bu imaj minimum Live sistem doğrulaması içindir. KDE masaüstü, grafiksel
+yükleyici, Wine ve OkanOS Store henüz bu sürümde bulunmaz.
+
+Live kullanıcı adı: okanos
+Sistem bilgisi:     okanos-info
+Ağ durumu:          nmcli device status
+Wi-Fi tarama:       nmcli device wifi list
+
+Root ile günlük kullanım hedeflenmez. Yönetim komutları sudo ile çalıştırılır.

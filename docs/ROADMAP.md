@@ -23,4 +23,3 @@ doğrulandıktan sonra başlar.
 - Proje ve ISO statik testleri geçer.
 
 AŞAMA 2, bu maddeler VirtualBox veya QEMU üzerinde doğrulanmadan başlamaz.
-

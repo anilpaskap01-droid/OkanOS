@@ -1,0 +1,45 @@
+#!/bin/sh
+
+set -eu
+
+# Keep this file as the single source of truth for live-build options.  The
+# "noauto" argument prevents live-build from recursively invoking this script.
+lb config noauto \
+  --mode debian \
+  --architecture amd64 \
+  --distribution trixie \
+  --archive-areas "main contrib non-free-firmware" \
+  --parent-archive-areas "main contrib non-free-firmware" \
+  --binary-image iso-hybrid \
+  --system live \
+  --initramfs live-boot \
+  --initsystem systemd \
+  --linux-flavours amd64 \
+  --bootloaders "grub-pc grub-efi" \
+  --uefi-secure-boot disable \
+  --debian-installer none \
+  --debian-installer-gui false \
+  --firmware-chroot true \
+  --firmware-binary true \
+  --apt apt \
+  --apt-recommends true \
+  --apt-secure true \
+  --apt-source-archives false \
+  --security true \
+  --updates true \
+  --backports false \
+  --checksums sha256 \
+  --chroot-filesystem squashfs \
+  --chroot-squashfs-compression-type zstd \
+  --memtest none \
+  --win32-loader false \
+  --source false \
+  --zsync false \
+  --image-name OkanOS \
+  --iso-application "OkanOS Live" \
+  --iso-preparer "OkanOS live-build pipeline" \
+  --iso-publisher "OkanOS contributors" \
+  --iso-volume "OKANOS_0_1_AMD64" \
+  --bootappend-live "boot=live components hostname=okanos username=okanos locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul quiet" \
+  --bootappend-live-failsafe "boot=live components hostname=okanos username=okanos locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul nomodeset noapic noapm nodma nomce nolapic nosmp nosplash vga=normal" \
+  "${@}"

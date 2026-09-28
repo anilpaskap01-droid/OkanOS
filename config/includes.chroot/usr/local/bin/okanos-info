@@ -1,0 +1,31 @@
+#!/bin/sh
+
+set -eu
+
+if [ -r /etc/os-release ]; then
+  # shellcheck disable=SC1091
+  . /etc/os-release
+fi
+
+if [ -r /etc/okanos-release ]; then
+  # shellcheck disable=SC1091
+  . /etc/okanos-release
+fi
+
+printf '%s\n' "${PRETTY_NAME:-OkanOS}"
+printf 'Build:        %s\n' "${BUILD:-${BUILD_ID:-unknown}}"
+printf 'Kernel:       %s\n' "$(uname -sr)"
+printf 'Architecture: %s\n' "$(uname -m)"
+
+if command -v lscpu >/dev/null 2>&1; then
+  cpu_model=$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1)
+  [ -z "${cpu_model}" ] || printf 'CPU:          %s\n' "${cpu_model}"
+fi
+
+if command -v free >/dev/null 2>&1; then
+  memory=$(free -h | awk '/^Mem:/ { print $2 }')
+  [ -z "${memory}" ] || printf 'RAM:          %s\n' "${memory}"
+fi
+
+root_source=$(findmnt -n -o SOURCE / 2>/dev/null || true)
+[ -z "${root_source}" ] || printf 'Root:         %s\n' "${root_source}"

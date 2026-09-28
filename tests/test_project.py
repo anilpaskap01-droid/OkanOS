@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(relative_path: str) -> str:
+    return (ROOT / relative_path).read_text(encoding="utf-8")
+
+
+def shell_files() -> list[Path]:
+    candidates = [ROOT / "build.sh", ROOT / "clean.sh", ROOT / "run-vm.sh", ROOT / "auto/config"]
+    candidates.extend((ROOT / "scripts").rglob("*.sh"))
+    candidates.extend((ROOT / "config/hooks").rglob("*.hook.*"))
+    candidates.append(ROOT / "config/includes.chroot/usr/local/bin/okanos-info")
+    return sorted(set(candidates))
+
+
+class ProjectLayoutTests(unittest.TestCase):
+    def test_required_files_exist(self) -> None:
+        required = [
+            ".okanos-root",
+            "README.md",
+            "LICENSE",
+            "auto/config",
+            "config/okanos.conf",
+            "config/package-lists/okanos-base.list.chroot",
+            "config/includes.chroot/etc/os-release",
+            "config/hooks/live/0100-okanos-baseline.hook.chroot",
+            "config/hooks/live/0900-okanos-boot-branding.hook.binary",
+            "scripts/test-iso.sh",
+            "scripts/check-packages.py",
+            "scripts/run-virtualbox.ps1",
+        ]
+        missing = [path for path in required if not (ROOT / path).is_file()]
+        self.assertEqual([], missing)
+
+    def test_shell_files_use_lf_and_have_shebangs(self) -> None:
+        for path in shell_files():
+            with self.subTest(path=path.relative_to(ROOT)):
+                data = path.read_bytes()
+                self.assertNotIn(b"\r\n", data)
+                self.assertTrue(data.startswith((b"#!/bin/sh\n", b"#!/usr/bin/env bash\n")))
+
+    def test_python_sources_compile(self) -> None:
+        for path in sorted((ROOT / "scripts").rglob("*.py")) + sorted((ROOT / "tests").rglob("*.py")):
+            with self.subTest(path=path.relative_to(ROOT)):
+                source = path.read_text(encoding="utf-8")
+                compile(source, str(path), "exec")
+
+    def test_git_executable_bits(self) -> None:
+        result = subprocess.run(
+            ["git", "ls-files", "--stage"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        modes = {}
+        for line in result.stdout.splitlines():
+            metadata, path = line.split("\t", maxsplit=1)
+            modes[path] = metadata.split()[0]
+        for path in shell_files():
+            relative = path.relative_to(ROOT).as_posix()
+            with self.subTest(path=relative):
+                self.assertEqual("100755", modes.get(relative))
+
+
+class LiveBuildConfigurationTests(unittest.TestCase):
+    def test_boot_architecture_and_distribution(self) -> None:
+        config = read("auto/config")
+        self.assertIn("--architecture amd64", config)
+        self.assertIn("--distribution trixie", config)
+        self.assertIn('--bootloaders "grub-pc grub-efi"', config)
+        self.assertIn("--binary-image iso-hybrid", config)
+        self.assertIn("--uefi-secure-boot disable", config)
+
+    def test_base_packages_are_unique_and_complete(self) -> None:
+        package_lines = read("config/package-lists/okanos-base.list.chroot").splitlines()
+        packages = [line.split("#", maxsplit=1)[0].strip() for line in package_lines]
+        packages = [package for package in packages if package]
+        self.assertEqual(len(packages), len(set(packages)))
+        required = {
+            "live-boot",
+            "live-config",
+            "live-config-systemd",
+            "linux-image-amd64",
+            "sudo",
+            "network-manager",
+            "ufw",
+        }
+        self.assertEqual(set(), required.difference(packages))
+
+    def test_release_metadata_is_consistent(self) -> None:
+        release_config = read("config/okanos.conf")
+        os_release = read("config/includes.chroot/etc/os-release")
+        image_release = read("config/includes.chroot/etc/okanos-release")
+
+        version_match = re.search(r'^OKANOS_VERSION="([^"]+)"$', release_config, re.MULTILINE)
+        build_match = re.search(r'^OKANOS_BUILD="([^"]+)"$', release_config, re.MULTILINE)
+        self.assertIsNotNone(version_match)
+        self.assertIsNotNone(build_match)
+        version = version_match.group(1)
+        build = build_match.group(1)
+        self.assertIn(f'VERSION_ID="{version}"', os_release)
+        self.assertIn(f'BUILD_ID="{build}"', os_release)
+        self.assertIn(f'VERSION="{version}"', image_release)
+        self.assertIn(f'BUILD="{build}"', image_release)
+
+    def test_no_unresolved_markers_in_production_config(self) -> None:
+        forbidden = re.compile(r"example\.invalid|PLACEHOLDER|FIXME|TODO")
+        roots = [ROOT / "auto", ROOT / "config", ROOT / "scripts"]
+        offenders = []
+        for search_root in roots:
+            for path in search_root.rglob("*"):
+                if path.name == "validate-config.sh":
+                    continue
+                if path.is_file() and forbidden.search(path.read_text(encoding="utf-8")):
+                    offenders.append(path.relative_to(ROOT).as_posix())
+        self.assertEqual([], offenders)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

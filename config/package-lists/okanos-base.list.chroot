@@ -1,0 +1,45 @@
+# Live boot and init
+live-boot
+live-config
+live-config-systemd
+linux-image-amd64
+systemd-sysv
+
+# Accounts, locale and console
+sudo
+locales
+console-setup
+keyboard-configuration
+kbd
+bash-completion
+less
+nano
+
+# Network
+network-manager
+wpasupplicant
+wireless-regdb
+rfkill
+iproute2
+iputils-ping
+curl
+ca-certificates
+
+# Hardware discovery and diagnostics
+pciutils
+usbutils
+lshw
+procps
+util-linux
+
+# Security baseline
+ufw
+
+# Common firmware for physical hardware
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+intel-microcode
+amd64-microcode

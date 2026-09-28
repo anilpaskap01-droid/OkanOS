@@ -1,0 +1,15 @@
+#!/bin/sh
+
+set -eu
+
+if [ -d binary/boot/grub ]; then
+  find binary/boot/grub -type f -name '*.cfg' -exec \
+    sed -i \
+      -e 's/Debian GNU\/Linux/OkanOS/g' \
+      -e 's/Debian Live/OkanOS Live/g' \
+      -e 's/Live system/OkanOS Live/g' \
+      {} +
+fi
+
+mkdir -p binary/.disk
+printf '%s\n' 'OkanOS 0.1 Developer Preview amd64' > binary/.disk/info

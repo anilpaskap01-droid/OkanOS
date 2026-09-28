@@ -1,0 +1,22 @@
+#!/bin/sh
+
+set -eu
+
+printf '%s\n' 'okanos' > /etc/hostname
+
+# Installed images and live sessions must never expose an unlocked root account.
+passwd --lock root >/dev/null
+
+# Remote login is not part of the base image.  Masking both common unit names
+# also keeps a later accidental package install from enabling it silently.
+systemctl mask ssh.service sshd.service >/dev/null 2>&1 || true
+
+systemctl enable NetworkManager.service >/dev/null
+
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw --force enable >/dev/null
+
+# Each booted live instance must receive its own machine identity.
+: > /etc/machine-id
+rm -f /var/lib/dbus/machine-id

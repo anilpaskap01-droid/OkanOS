@@ -1,0 +1,5 @@
+OkanOS 0.1 Developer Preview — minimum Live sistem
+
+Sistem bilgisi: okanos-info
+Ağ durumu:    nmcli device status
+Yardım:       less /usr/share/doc/okanos/PHASE-1.txt

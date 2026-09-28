@@ -1,0 +1,6 @@
+NAME="OkanOS"
+VERSION="0.1"
+CHANNEL="Developer Preview"
+BUILD="1001"
+BASE="Debian 13 (trixie)"
+ARCHITECTURE="amd64"
