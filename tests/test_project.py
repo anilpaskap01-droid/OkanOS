@@ -34,6 +34,7 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/package-lists/okanos-desktop.list.chroot",
             "config/includes.chroot/etc/os-release",
             "config/includes.chroot/etc/sddm.conf.d/okanos.conf",
+            "config/includes.chroot/etc/skel/.config/kwinrc",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
             "config/hooks/live/0200-okanos-desktop.hook.chroot",
             "config/hooks/live/0900-okanos-boot-branding.hook.binary",
@@ -133,6 +134,10 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         )
         self.assertIn("After=live-config.service", sddm_drop_in)
         self.assertIn("ExecStartPre=/usr/local/sbin/okanos-configure-sddm", sddm_drop_in)
+
+        kwin_config = read("config/includes.chroot/etc/skel/.config/kwinrc")
+        self.assertIn("[Compositing]", kwin_config)
+        self.assertIn("Enabled=false", kwin_config)
 
     def test_release_metadata_is_consistent(self) -> None:
         release_config = read("config/okanos.conf")
