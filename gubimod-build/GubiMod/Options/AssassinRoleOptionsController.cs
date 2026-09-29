@@ -181,7 +181,8 @@ internal static class AssassinRoleOptionsController
             bool alreadyAdded = false;
             for (int selectableIndex = 0; selectableIndex < menu.QuotaTabSelectables.Count; selectableIndex++)
             {
-                PassiveButton existing = menu.QuotaTabSelectables[selectableIndex];
+                UiElement existingElement = menu.QuotaTabSelectables[selectableIndex];
+                PassiveButton? existing = existingElement == null ? null : existingElement.TryCast<PassiveButton>();
                 if (existing != null && existing.GetInstanceID() == button.GetInstanceID())
                 {
                     alreadyAdded = true;
