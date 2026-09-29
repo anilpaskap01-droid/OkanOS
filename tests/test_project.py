@@ -249,6 +249,8 @@ class LiveBuildConfigurationTests(unittest.TestCase):
         self.assertNotIn("lb clean --purge", build_script)
         self.assertIn('as_root mv -f -- "${expected_iso}" "${artifact_tmp}"', build_script)
         self.assertEqual(1, build_script.count('artifact_hash=$(sha256sum'))
+        self.assertIn("GUBIOS_BUILD_CPUS", build_script)
+        self.assertIn('taskset --cpu-list "${build_cpu_list}"', build_script)
 
         boot_hook = read("config/hooks/live/0900-okanos-boot-branding.hook.binary")
         self.assertIn("boot/grub/fonts/unicode.pf2", boot_hook)

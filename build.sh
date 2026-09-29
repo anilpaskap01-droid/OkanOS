@@ -67,7 +67,8 @@ for dependency in \
   "grub-mkstandalone:grub-common" \
   "mformat:mtools" \
   "mkfs.fat:dosfstools" \
-  "sha256sum:coreutils"; do
+  "sha256sum:coreutils" \
+  "taskset:util-linux"; do
   require_command "${dependency%%:*}" "${dependency#*:}"
 done
 
@@ -102,7 +103,21 @@ log "live-build yapılandırması üretiliyor."
 
 log "${OKANOS_NAME} ${OKANOS_VERSION} ${OKANOS_CHANNEL} ISO derlemesi başladı."
 log "Bu işlem ilk çalıştırmada paket indirmeleri nedeniyle uzun sürebilir."
-as_root lb build 2>&1 | tee "${PROJECT_ROOT}/build.log"
+
+# mksquashfs otherwise consumes every logical CPU and can make the Windows
+# host unresponsive. Keep builds background-friendly while allowing an
+# explicit override for dedicated build machines.
+available_build_cpus=$(nproc)
+build_cpu_limit=${GUBIOS_BUILD_CPUS:-4}
+[[ ${build_cpu_limit} =~ ^[1-9][0-9]*$ ]] || \
+  die "GUBIOS_BUILD_CPUS pozitif bir tam sayı olmalıdır."
+if ((build_cpu_limit > available_build_cpus)); then
+  build_cpu_limit=${available_build_cpus}
+fi
+build_cpu_list="0-$((build_cpu_limit - 1))"
+log "Host akıcılığı için derleme ${build_cpu_limit}/${available_build_cpus} CPU ile sınırlandı."
+as_root taskset --cpu-list "${build_cpu_list}" nice -n 15 lb build 2>&1 | \
+  tee "${PROJECT_ROOT}/build.log"
 
 expected_iso="${PROJECT_ROOT}/OkanOS-amd64.hybrid.iso"
 if [[ ! -f ${expected_iso} ]]; then

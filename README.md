@@ -71,6 +71,8 @@ dist/OkanOS-x86_64.iso.build-info
 Varsayılan build, indirilen paket önbelleğini sonraki build için korur; büyük
 `chroot` ve `binary` çalışma dizinlerini başarıdan sonra otomatik temizler.
 Çalışma alanını hata ayıklama için korumak gerekirse `--keep-work` kullanın.
+Windows hostun akıcı kalması için derleme en fazla 4 CPU kullanır. Ayrılmış bir
+build makinesinde bu sınır örneğin `GUBIOS_BUILD_CPUS=8 ./build.sh` ile değiştirilebilir.
 
 ## VM testi
 
