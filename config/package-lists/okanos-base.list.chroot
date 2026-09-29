@@ -21,6 +21,8 @@ nano
 
 # Network
 network-manager
+ethtool
+irqbalance
 wpasupplicant
 wireless-regdb
 rfkill
@@ -38,6 +40,10 @@ util-linux
 
 # Security baseline
 ufw
+apparmor
+apparmor-utils
+clamav
+clamav-freshclam
 
 # Common firmware for physical hardware
 firmware-linux-free

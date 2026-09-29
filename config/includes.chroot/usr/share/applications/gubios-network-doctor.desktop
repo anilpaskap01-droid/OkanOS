@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gubios Ağ Tanılama
+Comment=Ethernet hızını, duplex durumunu, hataları ve DNS bağlantısını denetle
+Exec=konsole --hold -e /usr/local/bin/gubios-network-doctor
+Icon=network-wired
+Terminal=false
+Categories=System;Network;
+Keywords=ethernet;network;speed;internet;dns;

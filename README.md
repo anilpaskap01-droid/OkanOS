@@ -1,6 +1,6 @@
 # Gubios
 
-OkanOS, Debian Stable tabanlı, kurulabilir bir masaüstü Linux dağıtımı olma
+Gubios, Debian Stable tabanlı, kurulabilir bir masaüstü Linux dağıtımı olma
 hedefiyle aşamalı geliştirilen açık kaynaklı bir projedir. Hedef x86_64, UEFI
 ve mümkün olduğunda Legacy BIOS desteğidir.
 
@@ -13,8 +13,8 @@ Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 - GRUB ile UEFI ve Legacy BIOS boot
 - salt-okunur SquashFS Live sistem
 - `okanos` adlı otomatik Live kullanıcı ve `sudo`
-- NetworkManager, yaygın ağ/GPU firmware paketleri ve temel tanılama araçları
-- kilitli root hesabı, kapalı SSH servisleri ve varsayılan UFW
+- NetworkManager, Ethernet iyileştirmeleri, yaygın ağ/GPU firmware paketleri ve Gubios Ağ Tanılama
+- ClamAV/ClamTk antivirüs, kontrollü imza güncellemesi, AppArmor ve varsayılan UFW
 - SHA-256 ve build bilgi yan dosyaları
 - KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
 - Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları

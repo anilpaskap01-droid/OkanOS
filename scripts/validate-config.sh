@@ -21,6 +21,11 @@ required_paths=(
   config/includes.chroot/etc/sddm.conf.d/okanos.conf
   config/includes.chroot/etc/skel/.config/baloofilerc
   config/includes.chroot/etc/skel/.config/kwinrc
+  config/includes.chroot/etc/sysctl.d/90-gubios-network.conf
+  config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf
+  config/includes.chroot/usr/local/bin/gubios-network-doctor
+  config/includes.chroot/usr/share/applications/gubios-antivirus.desktop
+  config/includes.chroot/usr/share/applications/gubios-network-doctor.desktop
   config/rootfs/excludes
   config/hooks/live/0100-okanos-baseline.hook.chroot
   config/hooks/live/0200-okanos-desktop.hook.chroot
@@ -59,13 +64,14 @@ duplicates=$(sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' \
 for required_package in \
   live-boot live-config linux-image-amd64 sudo user-setup network-manager ufw \
   plymouth plymouth-themes plymouth-label \
+  ethtool irqbalance apparmor apparmor-utils clamav clamav-freshclam \
   firmware-atheros firmware-brcm80211 firmware-iwlwifi firmware-mediatek firmware-realtek; do
   grep -Eq "^${required_package}$" "${base_package_list}" || die "Gerekli paket eksik: ${required_package}"
 done
 
 for required_package in \
   kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr \
-  gwenview konsole kwrite systemsettings; do
+  gwenview konsole kwrite systemsettings clamtk; do
   grep -Eq "^${required_package}$" "${desktop_package_list}" || \
     die "Gerekli masaüstü paketi eksik: ${required_package}"
 done
@@ -79,6 +85,15 @@ if grep -Fq 'QT_QUICK_BACKEND=software' "${PROJECT_ROOT}/config/includes.chroot/
 fi
 grep -Fq 'boot/initrd.img-*' "${PROJECT_ROOT}/config/rootfs/excludes" || \
   die "Kopya initrd SquashFS dışına alınmamış."
+grep -Fq 'net.core.default_qdisc=fq_codel' \
+  "${PROJECT_ROOT}/config/includes.chroot/etc/sysctl.d/90-gubios-network.conf" || \
+  die "Gubios ağ kuyruğu iyileştirmesi yapılandırılmamış."
+grep -Fq 'systemctl enable clamav-freshclam.service' \
+  "${PROJECT_ROOT}/config/hooks/live/0100-okanos-baseline.hook.chroot" || \
+  die "ClamAV imza güncelleme servisi etkinleştirilmemiş."
+grep -Fq 'ConditionPathExists=!/run/live/medium' \
+  "${PROJECT_ROOT}/config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf" || \
+  die "ClamAV Live ağ koruması yapılandırılmamış."
 
 if grep -RInE 'example\.invalid|PLACEHOLDER|FIXME|TODO' \
   --exclude='validate-config.sh' \

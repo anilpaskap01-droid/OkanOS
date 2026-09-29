@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gubios Antivirüs
+Comment=Dosyaları ClamAV ile tara ve virüs imzalarını güncelle
+Exec=clamtk
+Icon=clamtk
+Terminal=false
+Categories=System;Security;
+Keywords=antivirus;clamav;scan;security;

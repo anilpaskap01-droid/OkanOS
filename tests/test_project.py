@@ -47,6 +47,11 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/includes.chroot/usr/share/xsessions/okanos-plasma.desktop",
             "config/includes.chroot/etc/skel/.config/kwinrc",
             "config/includes.chroot/etc/skel/.config/baloofilerc",
+            "config/includes.chroot/etc/sysctl.d/90-gubios-network.conf",
+            "config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf",
+            "config/includes.chroot/usr/local/bin/gubios-network-doctor",
+            "config/includes.chroot/usr/share/applications/gubios-antivirus.desktop",
+            "config/includes.chroot/usr/share/applications/gubios-network-doctor.desktop",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
             "config/hooks/live/0200-okanos-desktop.hook.chroot",
             "config/hooks/live/0300-gubios-plymouth.hook.chroot",
@@ -140,6 +145,12 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "plymouth",
             "plymouth-themes",
             "plymouth-label",
+            "ethtool",
+            "irqbalance",
+            "apparmor",
+            "apparmor-utils",
+            "clamav",
+            "clamav-freshclam",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -159,6 +170,7 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "konsole",
             "kwrite",
             "systemsettings",
+            "clamtk",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -199,6 +211,30 @@ class LiveBuildConfigurationTests(unittest.TestCase):
 
         baloo_config = read("config/includes.chroot/etc/skel/.config/baloofilerc")
         self.assertIn("Indexing-Enabled=false", baloo_config)
+
+    def test_network_and_antivirus_baseline(self) -> None:
+        sysctl = read("config/includes.chroot/etc/sysctl.d/90-gubios-network.conf")
+        self.assertIn("net.core.default_qdisc=fq_codel", sysctl)
+        self.assertIn("net.ipv4.tcp_mtu_probing=1", sysctl)
+
+        baseline_hook = read("config/hooks/live/0100-okanos-baseline.hook.chroot")
+        self.assertIn("systemctl enable irqbalance.service", baseline_hook)
+        self.assertIn("systemctl enable apparmor.service", baseline_hook)
+        self.assertIn("systemctl enable clamav-freshclam.service", baseline_hook)
+
+        freshclam_override = read(
+            "config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf"
+        )
+        self.assertIn("ConditionPathExists=!/run/live/medium", freshclam_override)
+
+        network_doctor = read("config/includes.chroot/usr/local/bin/gubios-network-doctor")
+        self.assertIn('ethtool "${interface}"', network_doctor)
+        self.assertIn("ip -s link show", network_doctor)
+
+        antivirus_launcher = read(
+            "config/includes.chroot/usr/share/applications/gubios-antivirus.desktop"
+        )
+        self.assertIn("Exec=clamtk", antivirus_launcher)
 
     def test_image_size_optimizations(self) -> None:
         excludes = active_lines("config/rootfs/excludes")

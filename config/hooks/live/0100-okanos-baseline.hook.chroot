@@ -12,6 +12,9 @@ passwd --lock root >/dev/null
 systemctl mask ssh.service sshd.service >/dev/null 2>&1 || true
 
 systemctl enable NetworkManager.service >/dev/null
+systemctl enable irqbalance.service >/dev/null
+systemctl enable apparmor.service >/dev/null
+systemctl enable clamav-freshclam.service >/dev/null
 
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null

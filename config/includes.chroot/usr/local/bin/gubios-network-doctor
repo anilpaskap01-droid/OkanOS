@@ -1,0 +1,54 @@
+#!/bin/sh
+
+set -u
+
+printf '%s\n' 'Gubios Ağ Tanılama'
+printf '%s\n\n' '===================='
+
+if ! command -v nmcli >/dev/null 2>&1; then
+  printf '%s\n' 'NetworkManager bulunamadı.' >&2
+  exit 2
+fi
+
+interfaces=$(nmcli -t -f DEVICE,TYPE,STATE device status 2>/dev/null | \
+  awk -F: '$2 == "ethernet" && $3 == "connected" { print $1 }')
+
+if [ -z "${interfaces}" ]; then
+  printf '%s\n' 'Bağlı Ethernet arayüzü bulunamadı.'
+  printf '%s\n' 'Kabloyu, modem/router portunu ve Sistem Ayarları > Ağ bölümünü kontrol edin.'
+  exit 1
+fi
+
+for interface in ${interfaces}; do
+  printf 'Arayüz: %s\n' "${interface}"
+  ethtool "${interface}" 2>/dev/null | \
+    awk '/^[[:space:]]*(Speed|Duplex|Auto-negotiation|Link detected):/ { sub(/^[[:space:]]*/, ""); print "  " $0 }'
+  ip -s link show dev "${interface}" 2>/dev/null | \
+    awk '/^[[:space:]]*RX:/{getline; print "  RX paket/hata/düşen: " $2 "/" $3 "/" $4} /^[[:space:]]*TX:/{getline; print "  TX paket/hata/düşen: " $2 "/" $3 "/" $4}'
+  printf '\n'
+done
+
+gateway=$(ip -4 route show default 2>/dev/null | awk 'NR == 1 { print $3 }')
+if [ -n "${gateway}" ]; then
+  printf 'Ağ geçidi: %s\n' "${gateway}"
+  ping_output=$(mktemp -t gubios-network.XXXXXX)
+  trap 'rm -f -- "${ping_output}"' EXIT HUP INT TERM
+  if ping -q -c 3 -W 2 "${gateway}" >"${ping_output}" 2>&1; then
+    awk -F'/' '/^rtt|^round-trip/ { printf "Yerel gecikme ortalaması: %s ms\n", $5 }' "${ping_output}"
+  else
+    printf '%s\n' 'Ağ geçidine yanıt alınamadı; kablo veya router portu sorunlu olabilir.'
+  fi
+  rm -f -- "${ping_output}"
+  trap - EXIT HUP INT TERM
+else
+  printf '%s\n' 'Varsayılan ağ geçidi bulunamadı; DHCP bağlantısı tamamlanmamış.'
+fi
+
+if getent ahostsv4 deb.debian.org >/dev/null 2>&1; then
+  printf '%s\n' 'DNS çözümleme: çalışıyor'
+else
+  printf '%s\n' 'DNS çözümleme: başarısız'
+fi
+
+printf '\n%s\n' 'Bağlantı Link detected: yes ve Full duplex görünmelidir.'
+printf '%s\n' 'Gigabit donanımda 10/100Mb/s görünüyorsa farklı Ethernet kablosu veya router portu deneyin.'
