@@ -28,7 +28,7 @@ Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
 
 ## Telefon Bağlantısı
 
-Uygulama menüsünden **Telefon Bağlantısı** açıldığında QR kodu, VS Code
+Masaüstü açıldığında **Telefon Bağlantısı** otomatik başlar ve QR kodu, VS Code
 tarafından dışa açılan Gubios kurulum sayfasına yönlendirir. Telefonda KDE Connect
 kurulu değilse QR sayfasındaki resmi indirme
 bağlantısı kullanılabilir. Telefon ile bilgisayar aynı yerel ağdayken Gubios cihazını

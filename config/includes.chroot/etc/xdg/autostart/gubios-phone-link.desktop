@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gubios Telefon Bağlantısı
+Comment=Telefon eşleştirme sayfasını ve QR kodunu otomatik olarak hazırla
+Exec=/usr/local/bin/gubios-phone-link
+Icon=smartphone
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-enabled=true
