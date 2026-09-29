@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
 
 ONBOARDING_PORT = 37599
 DOWNLOAD_URL = "https://kdeconnect.kde.org/download.html"
+PUBLIC_TUNNEL_URL = "https://dbw0wnr7-37599.euw.devtunnels.ms/"
 
 
 def local_ipv4() -> str:
@@ -97,7 +98,7 @@ class PhoneLinkWindow(QMainWindow):
         self.address = local_ipv4()
         self.server: ThreadingHTTPServer | None = None
         self.server_thread: threading.Thread | None = None
-        self.setup_url = DOWNLOAD_URL
+        self.setup_url = PUBLIC_TUNNEL_URL
         self.start_onboarding_server()
         self.build_ui()
         self.refresh_devices()
@@ -110,7 +111,6 @@ class PhoneLinkWindow(QMainWindow):
             self.server = ThreadingHTTPServer(("0.0.0.0", ONBOARDING_PORT), handler)
             self.server_thread = threading.Thread(target=self.server.serve_forever, daemon=True)
             self.server_thread.start()
-            self.setup_url = f"http://{self.address}:{ONBOARDING_PORT}/"
         except OSError:
             self.server = None
 

@@ -262,7 +262,7 @@ exec qemu-system-x86_64 \
   -device "${video_device}" \
   -device qemu-xhci \
   -device usb-tablet \
-  -nic user,model=virtio-net-pci \
+  -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:37599-:37599 \
   -drive "file=${disk_path},if=virtio,format=qcow2,cache=writeback,discard=unmap,detect-zeroes=unmap" \
   -drive "file=${iso_path},media=cdrom,format=raw,readonly=on" \
   -boot once=d,menu=on

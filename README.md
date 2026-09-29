@@ -28,8 +28,9 @@ Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
 
 ## Telefon Bağlantısı
 
-Uygulama menüsünden **Telefon Bağlantısı** açıldığında yerel bir QR kurulum sayfası
-oluşturulur. Telefonda KDE Connect kurulu değilse QR sayfasındaki resmi indirme
+Uygulama menüsünden **Telefon Bağlantısı** açıldığında QR kodu, VS Code
+tarafından dışa açılan Gubios kurulum sayfasına yönlendirir. Telefonda KDE Connect
+kurulu değilse QR sayfasındaki resmi indirme
 bağlantısı kullanılabilir. Telefon ile bilgisayar aynı yerel ağdayken Gubios cihazını
 seçip eşleştirme isteği gönderin ve bilgisayardaki isteği onaylayın. Android bildirimleri
 için telefonda KDE Connect'e **Bildirim erişimi** izni verilmelidir.
@@ -37,6 +38,8 @@ için telefonda KDE Connect'e **Bildirim erişimi** izni verilmelidir.
 QR kod yetkiyi tek başına vermez; eşleştirme iki cihazda onaylanır. Güvenlik duvarında
 yalnızca KDE Connect'in `1714:1764` TCP/UDP aralığı ve uygulama açıkken kullanılan
 yerel QR sayfasının `37599/TCP` portu açılır.
+VS Code'da `37599` portu Public olarak açık tutulmalıdır; dev-tunnel kapatılırsa
+QR bağlantısı da erişilemez.
 
 ## Hızlı başlangıç — WSL2 Ubuntu
 
