@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Telefon Bağlantısı
+Comment=Telefonunu QR yardımıyla bağla, bildirimleri gör ve cihazını yönet
+Exec=/usr/local/bin/gubios-phone-link
+Icon=smartphone
+Terminal=false
+Categories=Network;Utility;
+Keywords=telefon;phone;android;bildirim;kdeconnect;qr;sms;

@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+
+from __future__ import annotations
+
+import html
+import io
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import qrcode
+from PyQt6.QtCore import Qt, QTimer, QUrl
+from PyQt6.QtGui import QDesktopServices, QFont, QPixmap
+from PyQt6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+ONBOARDING_PORT = 37599
+DOWNLOAD_URL = "https://kdeconnect.kde.org/download.html"
+
+
+def local_ipv4() -> str:
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        probe.connect(("1.1.1.1", 80))
+        return probe.getsockname()[0]
+    except OSError:
+        try:
+            return socket.gethostbyname(socket.gethostname())
+        except OSError:
+            return "127.0.0.1"
+    finally:
+        probe.close()
+
+
+def onboarding_page(address: str) -> bytes:
+    safe_address = html.escape(address)
+    return f"""<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Gubios Telefon Bağlantısı</title>
+<style>
+body{{font-family:system-ui,sans-serif;background:#071426;color:#eef7ff;margin:0;padding:28px}}
+main{{max-width:680px;margin:auto;background:#0b2d57;border-radius:24px;padding:28px;box-shadow:0 16px 48px #0008}}
+h1{{margin-top:0}} .ip{{font:700 1.35rem monospace;background:#061b35;padding:12px;border-radius:12px}}
+a{{display:inline-block;background:#2788e8;color:white;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700}}
+li{{margin:14px 0;line-height:1.45}} .note{{color:#b9daf6}}
+</style></head><body><main>
+<h1>Telefon Bağlantısı</h1>
+<p>Bu sayfa Gubios bilgisayarından güvenli yerel ağ üzerinden açıldı.</p>
+<ol>
+<li>Telefonunda KDE Connect'i kur veya aç.</li>
+<li>Telefon ve bilgisayarın aynı Wi-Fi/Ethernet ağına bağlı olduğundan emin ol.</li>
+<li>Gubios cihazını seç. Görünmüyorsa <b>IP ile cihaz ekle</b> bölümüne şu adresi yaz:</li>
+</ol>
+<p class="ip">{safe_address}</p>
+<p><a href="{DOWNLOAD_URL}">KDE Connect'i indir</a></p>
+<p class="note">Telefondan eşleştirme isteği gönder; ardından bilgisayarda gelen isteği onayla. Bildirimlerin görünmesi için Android'de KDE Connect'e bildirim erişimi ver.</p>
+</main></body></html>""".encode("utf-8")
+
+
+class OnboardingHandler(BaseHTTPRequestHandler):
+    address = "127.0.0.1"
+
+    def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
+        if self.path not in ("/", "/index.html"):
+            self.send_error(404)
+            return
+        body = onboarding_page(self.address)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, _format: str, *args: object) -> None:
+        return
+
+
+class PhoneLinkWindow(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.address = local_ipv4()
+        self.server: ThreadingHTTPServer | None = None
+        self.server_thread: threading.Thread | None = None
+        self.setup_url = DOWNLOAD_URL
+        self.start_onboarding_server()
+        self.build_ui()
+        self.refresh_devices()
+
+    def start_onboarding_server(self) -> None:
+        if self.address.startswith("127."):
+            return
+        try:
+            handler = type("GubiosOnboardingHandler", (OnboardingHandler,), {"address": self.address})
+            self.server = ThreadingHTTPServer(("0.0.0.0", ONBOARDING_PORT), handler)
+            self.server_thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+            self.server_thread.start()
+            self.setup_url = f"http://{self.address}:{ONBOARDING_PORT}/"
+        except OSError:
+            self.server = None
+
+    def build_ui(self) -> None:
+        self.setWindowTitle("Telefon Bağlantısı")
+        self.setMinimumSize(900, 620)
+
+        root = QWidget()
+        outer = QVBoxLayout(root)
+        outer.setContentsMargins(32, 26, 32, 26)
+        outer.setSpacing(18)
+
+        title = QLabel("Telefon Bağlantısı")
+        title.setFont(QFont("Sans", 28, QFont.Weight.Bold))
+        subtitle = QLabel("Telefon bildirimlerini Gubios'ta gör, dosya paylaş ve cihazını uzaktan yönet.")
+        subtitle.setWordWrap(True)
+        outer.addWidget(title)
+        outer.addWidget(subtitle)
+
+        content = QHBoxLayout()
+        content.setSpacing(28)
+
+        qr_panel = QFrame()
+        qr_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        qr_layout = QVBoxLayout(qr_panel)
+        qr_layout.setContentsMargins(22, 22, 22, 22)
+        qr_title = QLabel("1. QR kodu telefonunla tara")
+        qr_title.setFont(QFont("Sans", 15, QFont.Weight.Bold))
+        qr_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        qr_layout.addWidget(qr_title)
+
+        qr_image = qrcode.make(self.setup_url)
+        buffer = io.BytesIO()
+        qr_image.save(buffer, format="PNG")
+        pixmap = QPixmap()
+        pixmap.loadFromData(buffer.getvalue(), "PNG")
+        qr_label = QLabel()
+        qr_label.setPixmap(
+            pixmap.scaled(300, 300, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.FastTransformation)
+        )
+        qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        qr_layout.addWidget(qr_label)
+
+        ip_label = QLabel(f"Gubios IP: <b>{html.escape(self.address)}</b>")
+        ip_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        qr_layout.addWidget(ip_label)
+
+        browser_button = QPushButton("Kurulum sayfasını aç")
+        browser_button.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(self.setup_url)))
+        qr_layout.addWidget(browser_button)
+        content.addWidget(qr_panel, 1)
+
+        device_panel = QFrame()
+        device_panel.setFrameShape(QFrame.Shape.StyledPanel)
+        device_layout = QVBoxLayout(device_panel)
+        device_layout.setContentsMargins(22, 22, 22, 22)
+
+        step_title = QLabel("2. Telefonda eşleştirme isteği gönder")
+        step_title.setFont(QFont("Sans", 15, QFont.Weight.Bold))
+        device_layout.addWidget(step_title)
+
+        instructions = QLabel(
+            "Telefon ve Gubios aynı ağda olmalı. KDE Connect'te Gubios'u seçip eşleştirme isteği gönder. "
+            "Bilgisayarda çıkan isteği onayla; ardından Android'de <b>Bildirim erişimi</b> iznini aç."
+        )
+        instructions.setWordWrap(True)
+        device_layout.addWidget(instructions)
+
+        device_layout.addWidget(QLabel("Görünen cihazlar:"))
+        self.device_list = QListWidget()
+        device_layout.addWidget(self.device_list, 1)
+
+        refresh_button = QPushButton("Cihazları yenile")
+        refresh_button.clicked.connect(self.refresh_devices)
+        device_layout.addWidget(refresh_button)
+
+        connect_button = QPushButton("KDE Connect eşleştirme ekranını aç")
+        connect_button.setDefault(True)
+        connect_button.clicked.connect(self.open_kde_connect)
+        device_layout.addWidget(connect_button)
+
+        sms_button = QPushButton("SMS ve telefon özelliklerini aç")
+        sms_button.clicked.connect(self.open_sms)
+        device_layout.addWidget(sms_button)
+
+        content.addWidget(device_panel, 1)
+        outer.addLayout(content, 1)
+
+        privacy = QLabel(
+            "Güvenlik: QR kod yalnızca yerel kurulum sayfasını açar. Cihaz kontrolü, bildirimler ve dosyalar "
+            "iki cihazda eşleştirme onaylanmadan paylaşılmaz."
+        )
+        privacy.setWordWrap(True)
+        outer.addWidget(privacy)
+
+        self.setCentralWidget(root)
+
+        self.refresh_timer = QTimer(self)
+        self.refresh_timer.timeout.connect(self.refresh_devices)
+        self.refresh_timer.start(8000)
+
+    def refresh_devices(self) -> None:
+        self.device_list.clear()
+        if not shutil.which("kdeconnect-cli"):
+            self.device_list.addItem("KDE Connect bulunamadı.")
+            return
+        try:
+            result = subprocess.run(
+                ["kdeconnect-cli", "--list-devices"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            self.device_list.addItem("Cihaz listesi alınamadı.")
+            return
+        lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        if not lines:
+            self.device_list.addItem("Henüz cihaz bulunamadı; QR adımlarını tamamla.")
+        else:
+            self.device_list.addItems(lines)
+
+    def open_kde_connect(self) -> None:
+        for command in ("kdeconnect-app", "kdeconnect-settings"):
+            executable = shutil.which(command)
+            if executable:
+                subprocess.Popen([executable], start_new_session=True)
+                return
+        QMessageBox.warning(self, "Telefon Bağlantısı", "KDE Connect eşleştirme ekranı bulunamadı.")
+
+    def open_sms(self) -> None:
+        executable = shutil.which("kdeconnect-sms")
+        if executable:
+            subprocess.Popen([executable], start_new_session=True)
+            return
+        QMessageBox.information(self, "Telefon Bağlantısı", "SMS özelliği bu cihazda kullanılamıyor.")
+
+    def closeEvent(self, event) -> None:  # type: ignore[no-untyped-def]
+        if self.server is not None:
+            self.server.shutdown()
+            self.server.server_close()
+        super().closeEvent(event)
+
+
+def main() -> int:
+    application = QApplication(sys.argv)
+    application.setApplicationName("Telefon Bağlantısı")
+    window = PhoneLinkWindow()
+    window.show()
+    return application.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

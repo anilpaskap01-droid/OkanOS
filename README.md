@@ -18,12 +18,25 @@ Bu depo şu anda **grafik masaüstüyle boot edilebilir Live ISO** üretir:
 - SHA-256 ve build bilgi yan dosyaları
 - KDE Plasma 6 masaüstü, SDDM otomatik grafik girişi ve Windows benzeri alt panel
 - Dolphin dosya yöneticisi, Firefox ESR, Okular, Ark ve temel masaüstü araçları
+- QR destekli Telefon Bağlantısı, Android bildirimleri, SMS, dosya aktarımı ve uzaktan kontrol
 - Gubios masaüstü duvar kâğıdı, açılış animasyonu ve Türkçe grafik oturum
 - Donanıma göre otomatik grafik hızlandırma ve ayrı Safe Graphics açılış seçeneği
 
 Başarılı boot sonunda `okanos` kullanıcısıyla Gubios KDE Plasma masaüstü otomatik açılır.
 Diske kurulum sağlayan Calamares henüz yoktur; AŞAMA 3 kapsamındadır.
 Wine/EXE entegrasyonu AŞAMA 5 kapsamındadır.
+
+## Telefon Bağlantısı
+
+Uygulama menüsünden **Telefon Bağlantısı** açıldığında yerel bir QR kurulum sayfası
+oluşturulur. Telefonda KDE Connect kurulu değilse QR sayfasındaki resmi indirme
+bağlantısı kullanılabilir. Telefon ile bilgisayar aynı yerel ağdayken Gubios cihazını
+seçip eşleştirme isteği gönderin ve bilgisayardaki isteği onaylayın. Android bildirimleri
+için telefonda KDE Connect'e **Bildirim erişimi** izni verilmelidir.
+
+QR kod yetkiyi tek başına vermez; eşleştirme iki cihazda onaylanır. Güvenlik duvarında
+yalnızca KDE Connect'in `1714:1764` TCP/UDP aralığı ve uygulama açıkken kullanılan
+yerel QR sayfasının `37599/TCP` portu açılır.
 
 ## Hızlı başlangıç — WSL2 Ubuntu
 

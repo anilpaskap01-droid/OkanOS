@@ -18,6 +18,9 @@ systemctl enable clamav-freshclam.service >/dev/null
 
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
+ufw allow 1714:1764/tcp comment 'KDE Connect' >/dev/null
+ufw allow 1714:1764/udp comment 'KDE Connect' >/dev/null
+ufw allow 37599/tcp comment 'Gubios Telefon Bağlantısı QR' >/dev/null
 ufw --force enable >/dev/null
 
 # Each booted live instance must receive its own machine identity.

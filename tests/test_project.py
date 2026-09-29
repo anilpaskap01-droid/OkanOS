@@ -50,8 +50,10 @@ class ProjectLayoutTests(unittest.TestCase):
             "config/includes.chroot/etc/sysctl.d/90-gubios-network.conf",
             "config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf",
             "config/includes.chroot/usr/local/bin/gubios-network-doctor",
+            "config/includes.chroot/usr/local/bin/gubios-phone-link",
             "config/includes.chroot/usr/share/applications/gubios-antivirus.desktop",
             "config/includes.chroot/usr/share/applications/gubios-network-doctor.desktop",
+            "config/includes.chroot/usr/share/applications/gubios-phone-link.desktop",
             "config/hooks/live/0100-okanos-baseline.hook.chroot",
             "config/hooks/live/0200-okanos-desktop.hook.chroot",
             "config/hooks/live/0300-gubios-plymouth.hook.chroot",
@@ -171,6 +173,11 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "kwrite",
             "systemsettings",
             "clamtk",
+            "kdeconnect",
+            "python3",
+            "python3-pil",
+            "python3-pyqt6",
+            "python3-qrcode",
         }
         self.assertEqual(set(), required.difference(packages))
 
@@ -235,6 +242,24 @@ class LiveBuildConfigurationTests(unittest.TestCase):
             "config/includes.chroot/usr/share/applications/gubios-antivirus.desktop"
         )
         self.assertIn("Exec=clamtk", antivirus_launcher)
+
+    def test_phone_link_integration(self) -> None:
+        phone_link = read("config/includes.chroot/usr/local/bin/gubios-phone-link")
+        self.assertIn("ThreadingHTTPServer", phone_link)
+        self.assertIn("kdeconnect-cli", phone_link)
+        self.assertIn("kdeconnect-app", phone_link)
+        self.assertIn("qrcode.make", phone_link)
+
+        baseline_hook = read("config/hooks/live/0100-okanos-baseline.hook.chroot")
+        self.assertIn("ufw allow 1714:1764/tcp", baseline_hook)
+        self.assertIn("ufw allow 1714:1764/udp", baseline_hook)
+        self.assertIn("ufw allow 37599/tcp", baseline_hook)
+
+        desktop_entry = read(
+            "config/includes.chroot/usr/share/applications/gubios-phone-link.desktop"
+        )
+        self.assertIn("Name=Telefon Bağlantısı", desktop_entry)
+        self.assertIn("Exec=/usr/local/bin/gubios-phone-link", desktop_entry)
 
     def test_image_size_optimizations(self) -> None:
         excludes = active_lines("config/rootfs/excludes")

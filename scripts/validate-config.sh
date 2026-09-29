@@ -24,8 +24,10 @@ required_paths=(
   config/includes.chroot/etc/sysctl.d/90-gubios-network.conf
   config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf
   config/includes.chroot/usr/local/bin/gubios-network-doctor
+  config/includes.chroot/usr/local/bin/gubios-phone-link
   config/includes.chroot/usr/share/applications/gubios-antivirus.desktop
   config/includes.chroot/usr/share/applications/gubios-network-doctor.desktop
+  config/includes.chroot/usr/share/applications/gubios-phone-link.desktop
   config/rootfs/excludes
   config/hooks/live/0100-okanos-baseline.hook.chroot
   config/hooks/live/0200-okanos-desktop.hook.chroot
@@ -71,7 +73,8 @@ done
 
 for required_package in \
   kde-plasma-desktop kwin-x11 sddm xserver-xorg plasma-nm firefox-esr \
-  gwenview konsole kwrite systemsettings clamtk; do
+  gwenview konsole kwrite systemsettings clamtk kdeconnect \
+  python3 python3-pil python3-pyqt6 python3-qrcode; do
   grep -Eq "^${required_package}$" "${desktop_package_list}" || \
     die "Gerekli masaüstü paketi eksik: ${required_package}"
 done
@@ -91,6 +94,9 @@ grep -Fq 'net.core.default_qdisc=fq_codel' \
 grep -Fq 'systemctl enable clamav-freshclam.service' \
   "${PROJECT_ROOT}/config/hooks/live/0100-okanos-baseline.hook.chroot" || \
   die "ClamAV imza güncelleme servisi etkinleştirilmemiş."
+grep -Fq "ufw allow 1714:1764/tcp comment 'KDE Connect'" \
+  "${PROJECT_ROOT}/config/hooks/live/0100-okanos-baseline.hook.chroot" || \
+  die "KDE Connect güvenlik duvarı kuralı eksik."
 grep -Fq 'ConditionPathExists=!/run/live/medium' \
   "${PROJECT_ROOT}/config/includes.chroot/etc/systemd/system/clamav-freshclam.service.d/gubios-live.conf" || \
   die "ClamAV Live ağ koruması yapılandırılmamış."
