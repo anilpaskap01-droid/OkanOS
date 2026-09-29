@@ -1,0 +1,48 @@
+name: Build GubiMod v1.1
+on:
+  push:
+    branches:
+      - chatgpt-gubimod-build-v1-1
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - name: Recreate source
+        shell: bash
+        run: |
+          base64 -d gubimod-build/All.cs.gz.b64 | gzip -d > gubimod-build/All.cs
+          cat > gubimod-build/GubiMod.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net6.0</TargetFramework>
+              <AssemblyName>GubiMod</AssemblyName>
+              <RootNamespace>GubiMod</RootNamespace>
+              <Version>1.1.0</Version>
+              <LangVersion>latest</LangVersion>
+              <Nullable>enable</Nullable>
+              <ImplicitUsings>disable</ImplicitUsings>
+              <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />
+              <PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.8.18" PrivateAssets="all" />
+              <PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" ExcludeAssets="runtime" />
+            </ItemGroup>
+          </Project>
+          EOF
+      - name: Restore
+        run: dotnet restore gubimod-build/GubiMod.csproj --source https://api.nuget.org/v3/index.json --source https://nuget.bepinex.dev/v3/index.json
+      - name: Build
+        run: dotnet build gubimod-build/GubiMod.csproj -c Release --no-restore
+      - name: Collect DLL
+        run: |
+          mkdir -p artifact
+          cp gubimod-build/bin/Release/net6.0/GubiMod.dll artifact/GubiMod_Assassin_PlayerSelector_v1.1.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GubiMod-Assassin-PlayerSelector-v1.1
+          path: artifact/GubiMod_Assassin_PlayerSelector_v1.1.dll
