@@ -236,10 +236,14 @@ fi
 audio_args=()
 if [[ ${headless} == false ]]; then
   audio_help=$(qemu-system-x86_64 -audiodev help 2>&1 || true)
-  if grep -Eq '(^|[[:space:]])pipewire([[:space:]]|$)' <<<"${audio_help}"; then
-    audio_args=(-audiodev 'pipewire,id=audio0' -device intel-hda -device 'hda-duplex,audiodev=audio0')
-  elif grep -Eq '(^|[[:space:]])pa([[:space:]]|$)' <<<"${audio_help}"; then
+  # WSLg exposes a PulseAudio compatibility socket even when QEMU also lists
+  # PipeWire. Prefer the live Pulse server so a missing PipeWire configuration
+  # cannot abort the whole VM during startup.
+  if [[ -n ${PULSE_SERVER:-} ]] && grep -Eq '(^|[[:space:]])pa([[:space:]]|$)' <<<"${audio_help}"; then
     audio_args=(-audiodev 'pa,id=audio0' -device intel-hda -device 'hda-duplex,audiodev=audio0')
+  elif [[ -S ${XDG_RUNTIME_DIR:-/nonexistent}/pipewire-0 ]] && \
+    grep -Eq '(^|[[:space:]])pipewire([[:space:]]|$)' <<<"${audio_help}"; then
+    audio_args=(-audiodev 'pipewire,id=audio0' -device intel-hda -device 'hda-duplex,audiodev=audio0')
   else
     warn "QEMU PipeWire/PulseAudio desteği yok; VM sessiz başlatılacak."
   fi
