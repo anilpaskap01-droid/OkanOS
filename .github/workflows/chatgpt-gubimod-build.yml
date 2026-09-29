@@ -15,6 +15,7 @@ jobs:
         shell: bash
         run: |
           base64 -d gubimod-build/All.cs.gz.b64 | gzip -d > gubimod-build/All.cs
+          sed -i 's/PassiveButton existing = menu.QuotaTabSelectables\[selectableIndex\];/UiElement existing = menu.QuotaTabSelectables[selectableIndex];/' gubimod-build/All.cs
           cat > gubimod-build/GubiMod.csproj <<'EOF'
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
